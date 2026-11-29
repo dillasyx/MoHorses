@@ -8,9 +8,12 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import one.syx.mohorses.advancement.HorseEvents;
 import one.syx.mohorses.ModConstants;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -32,6 +35,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.UseOnContext;
@@ -45,6 +51,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /// An amulet that holds a horse, like in Mo' Creatures.
 ///
@@ -70,6 +77,24 @@ public class HorseAmuletItem extends Item {
 
     public static boolean isFull(ItemStack stack) {
         return stack.has(DataComponents.ENTITY_DATA);
+    }
+
+    /// Marks an amulet as good for one use: it breaks when the animal is let out (the Sky Amulet a Pegasus is left in
+    /// after fairy breeding)
+    private static final String SINGLE_USE_KEY = "MoHorsesSingleUse";
+
+    public static void makeSingleUse(ItemStack stack) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(SINGLE_USE_KEY, true));
+    }
+
+    public static boolean isSingleUse(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBooleanOr(SINGLE_USE_KEY, false);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+        if (isSingleUse(stack))
+            builder.accept(Component.translatable("item.mohorses.amulet.single_use").withStyle(ChatFormatting.RED));
     }
 
     /// Amulets filled by 1.0.2 and older carry a "Holds a ..." lore line; the tooltip shows that line itself now
@@ -260,11 +285,19 @@ public class HorseAmuletItem extends Item {
         if (horse instanceof MoHorse moHorse && moHorse.getOwner() == null && player != null)
             moHorse.tameWithName(player);
 
-        stack.remove(DataComponents.ENTITY_DATA);
-        removeOldHoldsLine(stack);
-
         sparkle(serverLevel, horse, this.type);
         level.playSound(null, horse.getX(), horse.getY(), horse.getZ(), SoundEvents.ENDER_EYE_DEATH, SoundSource.NEUTRAL, 1.0F, 0.8F);
+
+        if (isSingleUse(stack)) {
+            // Used up: it breaks like a worn-out tool
+            serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.2, 0.2, 0.2, 0.08);
+            level.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            stack.shrink(1);
+        }
+        else {
+            stack.remove(DataComponents.ENTITY_DATA);
+            removeOldHoldsLine(stack);
+        }
 
         return InteractionResult.SUCCESS;
     }

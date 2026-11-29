@@ -697,7 +697,8 @@ public class MoHorse extends AbstractChestedHorse {
     }
 
     /// Fairy Horses cost their parents. Bred from a Unicorn and a (Dark) Pegasus, the Unicorn is gone (its saddle, armor
-    /// and chest drop) and the Pegasus is left behind in a Sky Amulet. Two Fairy Horses both vanish.
+    /// and chest drop) and the Pegasus is left behind in a Sky Amulet that breaks when it is let out. Two Fairy Horses both
+    /// vanish.
     @Override
     public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
         HorseKind childKind = offspringKind(partner);
@@ -718,6 +719,7 @@ public class MoHorse extends AbstractChestedHorse {
             ItemStack amulet = HorseAmuletItem.capture(this, level);
 
             if (!amulet.isEmpty()) {
+                HorseAmuletItem.makeSingleUse(amulet);
                 spawnAtLocation(level, amulet);
                 burst(level, ParticleTypes.END_ROD, 40);
 
