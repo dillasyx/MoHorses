@@ -55,6 +55,17 @@ dependencies {
     implementation(libs.geckolib.neoforge)
 }
 
+// The finished jar of every loader also goes to build/libs in the project root, all in one place (the sources and
+// other jars stay in this project's build/libs). A clean of the loader projects leaves that folder alone.
+val collectJar = tasks.register<Copy>("collectJar") {
+    from(tasks.jar)
+    into(rootProject.layout.buildDirectory.dir("libs"))
+}
+
+tasks.named("build") {
+    dependsOn(collectJar)
+}
+
 //<editor-fold defaultstate="collapsed" desc="<Publishing>">
 modrinth {
     token = System.getenv("MODRINTH_TOKEN") ?: "Invalid/No API Token Found"

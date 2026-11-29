@@ -83,6 +83,17 @@ tasks.named<DefaultTask>("assemble").configure {
     dependsOn("jarJar")
 }
 
+// The finished jar of every loader also goes to build/libs in the project root, all in one place (the sources and
+// other jars stay in this project's build/libs). A clean of the loader projects leaves that folder alone.
+val collectJar = tasks.register<Copy>("collectJar") {
+    from(tasks.named<JarJar>("jarJar"))
+    into(rootProject.layout.buildDirectory.dir("libs"))
+}
+
+tasks.named("build") {
+    dependsOn(collectJar)
+}
+
 //<editor-fold defaultstate="collapsed" desc="<Publishing>">
 // Must have your Modrinth API Key as an environment variable under 'MODRINTH_TOKEN'
 modrinth {
