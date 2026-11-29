@@ -1,3 +1,7 @@
+## 1.0.9
+
+- The Sky Amulet a Pegasus comes back in after fairy breeding is good for one use: it breaks when the Pegasus is let out. Crafted Sky Amulets can still be used again and again
+
 ## 1.0.8
 
 - Zombie Horses that an Essence of Undead made of a tamed horse no longer despawn when nobody is near. This also holds for the ones already in your world
