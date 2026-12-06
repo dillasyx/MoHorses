@@ -1,9 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "key": {
-    "G": "minecraft:glass_bottle",
-    "H": "mohorses:heart_of_undead",
-    "R": "minecraft:rotten_flesh"
+    "G": {
+      "item": "minecraft:glass_bottle"
+    },
+    "H": {
+      "item": "mohorses:heart_of_undead"
+    },
+    "R": {
+      "item": "minecraft:rotten_flesh"
+    }
   },
   "pattern": [
     "R",
@@ -11,6 +18,7 @@
     "G"
   ],
   "result": {
+    "count": 1,
     "id": "mohorses:essence_of_undead"
   }
 }

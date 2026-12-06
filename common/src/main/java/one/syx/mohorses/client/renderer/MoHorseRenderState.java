@@ -1,12 +1,25 @@
 package one.syx.mohorses.client.renderer;
 
-import net.minecraft.client.renderer.entity.state.DonkeyRenderState;
 import net.minecraft.world.item.DyeColor;
 import one.syx.mohorses.entity.HorseKind;
 import org.jetbrains.annotations.Nullable;
 
-/// What the horse renderer and model need to know about a [one.syx.mohorses.entity.MoHorse] for one frame
-public class MoHorseRenderState extends DonkeyRenderState {
+/// What the horse renderer, model and layers need to know about a [one.syx.mohorses.entity.MoHorse] for one frame.
+/// The renderer fills it in before it draws the horse.
+public class MoHorseRenderState {
+    public float ageInTicks;
+    public boolean isBaby;
+    public boolean isInvisible;
+    public boolean hasChest;
+    public float walkAnimationPos;
+    public float walkAnimationSpeed;
+    /// Where the horse is, in the world
+    public double x;
+    public double y;
+    public double z;
+    /// How much bigger than its model it is drawn
+    public float scale = 1.0F;
+
     public HorseKind kind = HorseKind.ZEBRA;
     /// The kind whose model and texture are shown: the own kind, or while transforming sometimes the target kind
     public HorseKind displayedKind = HorseKind.ZEBRA;
@@ -42,4 +55,6 @@ public class MoHorseRenderState extends DonkeyRenderState {
     public float wingSpread;
     /// How hard the feathered wings beat, 0 (gliding) to 1 (climbing)
     public float wingBeat;
+    /// How far along the egg nuzzling is, or -1
+    public float nuzzle = -1.0F;
 }

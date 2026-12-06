@@ -8,9 +8,8 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -23,7 +22,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.monster.piglin.PiglinBrute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +52,7 @@ public class WildNightmare extends MoHorse {
     }
 
     /// Spawns on any solid block, in any light, but never on peaceful
-    public static boolean checkSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+    public static boolean checkSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         return level.getDifficulty() != Difficulty.PEACEFUL && Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
@@ -86,25 +85,31 @@ public class WildNightmare extends MoHorse {
         return !hasCustomName();
     }
 
-    /// Now and then a Nightmare out in the Nether comes with a Piglin Brute riding it, golden spear in hand
+    /// Now and then a Nightmare out in the Nether comes with a Piglin Brute riding it, golden axe in hand
     @Override
-    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData groupData) {
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData groupData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, groupData);
 
-        if (reason == EntitySpawnReason.NATURAL && this.random.nextFloat() < BRUTE_RIDER_CHANCE) {
-            PiglinBrute brute = EntityTypes.PIGLIN_BRUTE.create(level.getLevel(), EntitySpawnReason.JOCKEY);
+        if (reason == MobSpawnType.NATURAL && this.random.nextFloat() < BRUTE_RIDER_CHANCE) {
+            PiglinBrute brute = EntityType.PIGLIN_BRUTE.create(level.getLevel());
 
             if (brute != null) {
-                brute.snapTo(getX(), getY(), getZ(), getYRot(), 0.0F);
-                brute.finalizeSpawn(level, difficulty, EntitySpawnReason.JOCKEY, null);
-                brute.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SPEAR));
+                brute.moveTo(getX(), getY(), getZ(), getYRot(), 0.0F);
+                brute.finalizeSpawn(level, difficulty, MobSpawnType.JOCKEY, null);
+                brute.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_AXE));
                 brute.addTag(BRUTE_RIDER_TAG);
                 // The natural spawner adds the Nightmare together with its passengers
-                brute.startRiding(this, true, true);
+                brute.startRiding(this, true);
             }
         }
 
         return data;
+    }
+
+    /// Hostile: gone in peaceful
+    @Override
+    public boolean shouldDespawnInPeaceful() {
+        return true;
     }
 
     /// Piglin Brutes never despawn on their own: one riding a Nightmare goes when the Nightmare does
@@ -114,7 +119,7 @@ public class WildNightmare extends MoHorse {
 
         if (isRemoved()) {
             for (Entity passenger : getPassengers()) {
-                if (passenger.entityTags().contains(BRUTE_RIDER_TAG))
+                if (passenger.getTags().contains(BRUTE_RIDER_TAG))
                     passenger.discard();
             }
         }

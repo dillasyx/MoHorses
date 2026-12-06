@@ -4,13 +4,15 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.common.Mod;
 import one.syx.mohorses.ModConstants;
 import one.syx.mohorses.item.AmuletTooltip;
 
 /// Initializer class for Forge-specific client setup tasks
-@Mod.EventBusSubscriber(modid = ModConstants.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = ModConstants.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ForgeClient {
     /// Register the model layers of the horse shapes
     @SubscribeEvent
@@ -34,5 +36,17 @@ public final class ForgeClient {
     @SubscribeEvent
     public static void registerTooltipComponents(final RegisterClientTooltipComponentFactoriesEvent event) {
         event.register(AmuletTooltip.class, AmuletPreviewTooltip::new);
+    }
+
+    /// Tint the fairy spawn egg in the colour of its fairy
+    @SubscribeEvent
+    public static void registerItemColors(final RegisterColorHandlersEvent.Item event) {
+        ClientRegistration.registerItemColors((color, item) -> event.register(color, item));
+    }
+
+    /// Show whether an amulet holds an animal
+    @SubscribeEvent
+    public static void clientSetup(final FMLClientSetupEvent event) {
+        event.enqueueWork(ClientRegistration::registerItemProperties);
     }
 }

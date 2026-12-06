@@ -15,9 +15,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": [
+          "name": "minecraft:leather",
+          "functions": [
             {
-              "type": "minecraft:set_count",
+              "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
                 "max": 2,
@@ -25,7 +26,7 @@
               }
             },
             {
-              "type": "minecraft:enchanted_count_increase",
+              "function": "minecraft:enchanted_count_increase",
               "count": {
                 "type": "minecraft:uniform",
                 "max": 1,
@@ -33,8 +34,7 @@
               },
               "enchantment": "minecraft:looting"
             }
-          ],
-          "name": "minecraft:leather"
+          ]
         }
       ]
     }

@@ -1,9 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "key": {
-    "B": "minecraft:blaze_powder",
-    "G": "minecraft:gold_nugget",
-    "U": "mohorses:unicorn_horn"
+    "B": {
+      "item": "minecraft:blaze_powder"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "U": {
+      "item": "mohorses:unicorn_horn"
+    }
   },
   "pattern": [
     "BGB",
@@ -11,6 +18,7 @@
     "BGB"
   ],
   "result": {
+    "count": 1,
     "id": "mohorses:fairy_amulet"
   }
 }

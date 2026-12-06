@@ -5,19 +5,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
-import net.minecraft.world.entity.animal.equine.Donkey;
-import net.minecraft.world.entity.animal.equine.Horse;
-import net.minecraft.world.entity.animal.equine.Markings;
-import net.minecraft.world.entity.animal.equine.Variant;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
-import net.minecraft.world.entity.animal.equine.Mule;
-import net.minecraft.world.entity.animal.equine.SkeletonHorse;
-import net.minecraft.world.entity.animal.equine.ZombieHorse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Donkey;
+import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.animal.horse.Markings;
+import net.minecraft.world.entity.animal.horse.Variant;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.Util;
+import net.minecraft.world.entity.animal.horse.Mule;
+import net.minecraft.world.entity.animal.horse.SkeletonHorse;
+import net.minecraft.world.entity.animal.horse.ZombieHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import one.syx.mohorses.advancement.HorseEvents;
@@ -168,14 +166,14 @@ public final class VanillaHorseEssences {
         if (undead) {
             state.mohorses$dropChest(level);
 
-            if (convert(horse, EntityTypes.ZOMBIE_HORSE) instanceof ZombieHorse zombie)
+            if (convert(horse, EntityType.ZOMBIE_HORSE) instanceof ZombieHorse zombie)
                 HorseEvents.awardOwner(zombie, HorseEvents.ZOMBIE_HORSE);
 
             level.sendParticles(ParticleRegistry.UNDEAD_FLESH.get(), horse.getX(), horse.getY() + 1.0, horse.getZ(), 30, 0.6, 0.5, 0.6, 0.0);
             horse.playSound(SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 1.0F, 0.8F);
         }
         else {
-            Horse restored = convert(horse, EntityTypes.HORSE);
+            Horse restored = convert(horse, EntityType.HORSE);
 
             if (restored != null) {
                 ((HorseVariantAccess)restored).mohorses$setVariantAndMarkings(Variant.byId(state.mohorses$getEssenceVariant()), Markings.NONE);
@@ -189,7 +187,7 @@ public final class VanillaHorseEssences {
 
     /// The same horse as another type: owner, name, saddle, armor and stats stay
     private static <T extends AbstractHorse> @Nullable T convert(AbstractHorse horse, EntityType<T> type) {
-        return horse.convertTo(type, ConversionParams.single(horse, true, false), next -> HorseTransfer.copy(horse, next, false));
+        return HorseTransfer.convert(horse, type, next -> HorseTransfer.copy(horse, next, false));
     }
 
     /// Implemented by Horse through HorseMixin: sets the coat (vanilla keeps the setter private)
@@ -212,7 +210,7 @@ public final class VanillaHorseEssences {
     }
 
     /// Client side: the texture a changing vanilla horse shows right now instead of its own, or null
-    public static @Nullable Identifier flickerTexture(AbstractHorse horse, float partialTick) {
+    public static @Nullable ResourceLocation flickerTexture(AbstractHorse horse, float partialTick) {
         State state = (State)horse;
         int target = state.mohorses$getLookTarget();
 
@@ -233,9 +231,9 @@ public final class VanillaHorseEssences {
         String baby = horse.isBaby() ? "_baby" : "";
 
         if (target == TARGET_ZOMBIE_HORSE)
-            return Identifier.withDefaultNamespace("textures/entity/horse/horse_zombie" + baby + ".png");
+            return ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_zombie" + baby + ".png");
 
-        return Identifier.withDefaultNamespace("textures/entity/horse/horse_" + Variant.byId(target - TARGET_HORSE - 1).getSerializedName() + baby + ".png");
+        return ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_" + Variant.byId(target - TARGET_HORSE - 1).getSerializedName() + baby + ".png");
     }
 
     private VanillaHorseEssences() {}

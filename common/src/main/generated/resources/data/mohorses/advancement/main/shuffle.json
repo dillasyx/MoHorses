@@ -13,6 +13,7 @@
       "translate": "advancements.mohorses.shuffle.description"
     },
     "icon": {
+      "count": 1,
       "id": "mohorses:shuffling_music_disc"
     },
     "title": {

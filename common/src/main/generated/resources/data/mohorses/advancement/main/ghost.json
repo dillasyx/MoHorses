@@ -20,6 +20,7 @@
     },
     "frame": "goal",
     "icon": {
+      "count": 1,
       "id": "mohorses:ghost_amulet"
     },
     "title": {

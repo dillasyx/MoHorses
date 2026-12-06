@@ -1,5 +1,6 @@
 package one.syx.mohorses.item;
 
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -22,13 +23,15 @@ public class WhipItem extends Item {
     }
 
     @Override
-    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         crack(attacker);
 
         MoHorse unicorn = ridden(attacker);
 
         if (unicorn != null)
             unicorn.startCharge(target);
+
+        return true;
     }
 
     /// The unicorn the user rides and steers, or null
@@ -42,7 +45,7 @@ public class WhipItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide()) {
             crack(player);
 
@@ -53,9 +56,9 @@ public class WhipItem extends Item {
         }
 
         // SUCCESS swings the arm
-        player.getCooldowns().addCooldown(player.getItemInHand(hand), 10);
+        player.getCooldowns().addCooldown(this, 10);
 
-        return InteractionResult.SUCCESS;
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     private static void crack(LivingEntity user) {

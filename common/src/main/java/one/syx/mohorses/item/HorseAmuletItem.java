@@ -1,5 +1,8 @@
 package one.syx.mohorses.item;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.phys.Vec3;
+import java.util.List;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -18,32 +21,26 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.TagValueOutput;
 import one.syx.mohorses.entity.HorseKind;
 import one.syx.mohorses.entity.MoHorse;
 import one.syx.mohorses.registry.ItemRegistry;
@@ -52,7 +49,6 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.Optional;
-import java.util.function.Consumer;
 
 /// An amulet that holds a horse, like in Mo' Creatures.
 ///
@@ -89,18 +85,18 @@ public class HorseAmuletItem extends Item {
     }
 
     public static boolean isSingleUse(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBooleanOr(SINGLE_USE_KEY, false);
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean(SINGLE_USE_KEY);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
         if (isSingleUse(stack))
-            builder.accept(Component.translatable("item.mohorses.amulet.single_use").withStyle(ChatFormatting.RED));
+            lines.add(Component.translatable("item.mohorses.amulet.single_use").withStyle(ChatFormatting.RED));
     }
 
     /// Amulets filled by 1.0.2 and older carry a "Holds a ..." lore line; the tooltip shows that line itself now
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+    public void inventoryTick(ItemStack stack, Level level, Entity owner, int slot, boolean selected) {
         removeOldHoldsLine(stack);
     }
 
@@ -142,7 +138,7 @@ public class HorseAmuletItem extends Item {
         }
         else {
             stack.shrink(1);
-            player.getInventory().placeItemBackInInventory(full, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(full);
         }
 
         return InteractionResult.SUCCESS;
@@ -150,7 +146,7 @@ public class HorseAmuletItem extends Item {
 
     /// Which amulet the entity fits in, or null if none
     private static HorseKind.@Nullable Amulet amuletFor(LivingEntity entity) {
-        if (entity.is(EXCLUDED))
+        if (entity.getType().is(EXCLUDED))
             return null;
 
         if (entity instanceof MoHorse horse)
@@ -158,7 +154,7 @@ public class HorseAmuletItem extends Item {
 
         // Undead tamed animals go in the Bone Amulet: zombie and skeleton horses, zombie nautiluses
         // (and those of other mods in the vanilla undead tag)
-        if (entity.is(EntityTypeTags.UNDEAD) && entity instanceof OwnableEntity)
+        if (entity.getType().is(EntityTypeTags.UNDEAD) && entity instanceof OwnableEntity)
             return HorseKind.Amulet.BONE;
 
         return entity instanceof OwnableEntity ? HorseKind.Amulet.PET : null;
@@ -176,9 +172,7 @@ public class HorseAmuletItem extends Item {
         if (!(entity instanceof OwnableEntity ownable))
             return false;
 
-        EntityReference<LivingEntity> owner = ownable.getOwnerReference();
-
-        return owner != null && owner.getUUID().equals(player.getUUID());
+        return player.getUUID().equals(ownable.getOwnerUUID());
     }
 
     /// The owner's name as it was when the animal went in, for the tooltip (the client only knows the names of
@@ -205,14 +199,10 @@ public class HorseAmuletItem extends Item {
         horse.ejectPassengers();
 
         if (horse instanceof Leashable leashable && leashable.isLeashed())
-            leashable.dropLeash();
+            leashable.dropLeash(true, false);
 
-        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(horse.problemPath(), LOGGER)) {
-            TagValueOutput output = TagValueOutput.createWithContext(reporter, level.registryAccess());
-
-            horse.saveWithoutId(output);
-
-            CompoundTag data = output.buildResult();
+        {
+            CompoundTag data = horse.saveWithoutId(new CompoundTag());
 
             // A released horse is a new entity: it gets a fresh UUID and the position it is let out at
             data.remove("UUID");
@@ -220,9 +210,10 @@ public class HorseAmuletItem extends Item {
             data.remove("Motion");
 
             if (horse instanceof OwnableEntity ownable && ownable.getOwner() instanceof Player owner)
-                data.putString(OWNER_NAME_KEY, owner.getGameProfile().name());
+                data.putString(OWNER_NAME_KEY, owner.getGameProfile().getName());
 
-            stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(horse.getType(), data));
+            data.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(horse.getType()).toString());
+            stack.set(DataComponents.ENTITY_DATA, CustomData.of(data));
         }
 
         sparkle(level, horse, type);
@@ -239,7 +230,7 @@ public class HorseAmuletItem extends Item {
 
         if (amulet == HorseKind.Amulet.GHOST) {
             level.sendParticles(ParticleTypes.WHITE_SMOKE, x, y, z, 40, 0.7, 0.7, 0.7, 0.01);
-            level.sendParticles(new DustParticleOptions(0xE8F0FF, 1.0F), x, y, z, 15, 0.7, 0.7, 0.7, 0.0);
+            level.sendParticles(new DustParticleOptions(Vec3.fromRGB24(0xE8F0FF).toVector3f(), 1.0F), x, y, z, 15, 0.7, 0.7, 0.7, 0.0);
 
             return;
         }
@@ -251,7 +242,7 @@ public class HorseAmuletItem extends Item {
             default -> 0xFFFFFF;
         };
 
-        level.sendParticles(new DustParticleOptions(color, 1.6F), x, y, z, 45, 0.7, 0.7, 0.7, 0.0);
+        level.sendParticles(new DustParticleOptions(Vec3.fromRGB24(color).toVector3f(), 1.6F), x, y, z, 45, 0.7, 0.7, 0.7, 0.0);
         level.sendParticles(ParticleTypes.END_ROD, x, y, z, 8, 0.5, 0.5, 0.5, 0.04);
     }
 
@@ -259,7 +250,7 @@ public class HorseAmuletItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         ItemStack stack = context.getItemInHand();
-        TypedEntityData<EntityType<?>> data = stack.get(DataComponents.ENTITY_DATA);
+        CustomData data = stack.get(DataComponents.ENTITY_DATA);
 
         if (data == null)
             return InteractionResult.PASS;
@@ -274,8 +265,8 @@ public class HorseAmuletItem extends Item {
         Player player = context.getPlayer();
         float yaw = player != null ? player.getYRot() + 180.0F : 0.0F;
 
-        Entity horse = EntityType.loadEntityRecursive(data.type(), data.copyTagWithoutId(), serverLevel, EntitySpawnReason.SPAWN_ITEM_USE, entity -> {
-            entity.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
+        Entity horse = EntityType.loadEntityRecursive(data.copyTag(), serverLevel, entity -> {
+            entity.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
 
             return entity;
         });
@@ -291,8 +282,8 @@ public class HorseAmuletItem extends Item {
 
         if (isSingleUse(stack)) {
             // Used up: it breaks like a worn-out tool
-            serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.2, 0.2, 0.2, 0.08);
-            level.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(stack.getItem())), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.2, 0.2, 0.2, 0.08);
+            level.playSound(null, pos, SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
             stack.shrink(1);
         }
         else {

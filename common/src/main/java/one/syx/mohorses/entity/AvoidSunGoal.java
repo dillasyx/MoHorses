@@ -1,12 +1,10 @@
 package one.syx.mohorses.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import org.jetbrains.annotations.Nullable;
@@ -44,7 +42,7 @@ public class AvoidSunGoal extends Goal {
 
     /// Adds both goals if the horse is one that burns
     public static void addTo(AbstractHorse horse, GoalSelector goals) {
-        if (horse.is(EntityTypeTags.BURN_IN_DAYLIGHT)) {
+        if (horse instanceof MoHorse moHorse && moHorse.burnsInDaylight()) {
             // Before the panic of a horse that burns (priority 1), which would only run about
             goals.addGoal(0, new StayInShade(horse));
             goals.addGoal(0, new AvoidSunGoal(horse, 1.5));
@@ -53,7 +51,7 @@ public class AvoidSunGoal extends Goal {
 
     /// Whether the sun could hurt this horse: not at night, in rain or water, nor with armor on
     private static boolean fearsSun(AbstractHorse horse) {
-        return horse.level().environmentAttributes().getValue(EnvironmentAttributes.MONSTERS_BURN, horse.position())
+        return horse.level().isDay()
                 && horse.getBodyArmorItem().isEmpty() && !horse.isInWaterOrRain();
     }
 

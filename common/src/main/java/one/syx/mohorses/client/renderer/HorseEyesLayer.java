@@ -1,35 +1,37 @@
 package one.syx.mohorses.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import one.syx.mohorses.ModConstants;
+import one.syx.mohorses.client.model.MoHorseModel;
 import one.syx.mohorses.entity.HorseKind;
-import one.syx.mohorses.mixin.client.RenderTypesAccessor;
+import one.syx.mohorses.entity.MoHorse;
 import org.jetbrains.annotations.Nullable;
 
 /// The eyes of the magical horses: they shine in the colour of the horse and sparkle now and then. The texture is white,
 /// with nothing on it but the eyes.
-public class HorseEyesLayer extends RenderLayer<MoHorseRenderState, EntityModel<? super MoHorseRenderState>> {
-    private static final Identifier ADULT = ModConstants.id("textures/entity/eyes.png");
-    private static final Identifier BABY = ModConstants.id("textures/entity/eyes_baby.png");
+public class HorseEyesLayer extends RenderLayer<MoHorse, MoHorseModel> {
+    private final MoHorseRenderer renderer;
+
+    private static final ResourceLocation ADULT = ModConstants.id("textures/entity/eyes.png");
     // The Ghost Horse's texture is only half the size, it has neither horn nor wings
-    private static final Identifier ADULT_SMALL = ModConstants.id("textures/entity/eyes_small.png");
-    private static final Identifier BABY_SMALL = ModConstants.id("textures/entity/eyes_small_baby.png");
+    private static final ResourceLocation ADULT_SMALL = ModConstants.id("textures/entity/eyes_small.png");
 
     public HorseEyesLayer(MoHorseRenderer renderer) {
         super(renderer);
+        this.renderer = renderer;
     }
 
     @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, MoHorseRenderState state, float yRot, float xRot) {
+    public void render(PoseStack poseStack, MultiBufferSource buffers, int light, MoHorse horse, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+        MoHorseRenderState state = this.renderer.state;
         if (state.isInvisible || state.showsZombieHorse)
             return;
 
@@ -46,12 +48,10 @@ public class HorseEyesLayer extends RenderLayer<MoHorseRenderState, EntityModel<
         if (state.displayedKind.isGhost())
             strength *= Math.min(1.0F, state.ghostOpacity * 2.0F);
 
-        boolean small = state.displayedKind == HorseKind.GHOST_HORSE;
-        Identifier texture = small ? state.isBaby ? BABY_SMALL : ADULT_SMALL : state.isBaby ? BABY : ADULT;
-        int tint = ARGB.color(Mth.clamp(strength, 0.0F, 1.0F), ARGB.srgbLerp(sparkle * 0.75F, ARGB.opaque(color), 0xFFFFFFFF));
+        ResourceLocation texture = state.displayedKind == HorseKind.GHOST_HORSE ? ADULT_SMALL : ADULT;
+        int tint = Colors.color(Mth.clamp(strength, 0.0F, 1.0F), Colors.lerp(sparkle * 0.75F, Colors.opaque(color), 0xFFFFFFFF));
 
-        submitNodeCollector.order(2).submitModel(getParentModel(), state, poseStack, RenderTypesAccessor.mohorses$eyes().apply(texture),
-                LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint, null, state.outlineColor);
+        getParentModel().renderToBuffer(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
     }
 
     /// Mostly 0, with a short peak of 1 each turn

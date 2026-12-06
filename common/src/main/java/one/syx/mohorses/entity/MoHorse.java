@@ -1,5 +1,11 @@
 package one.syx.mohorses.entity;
 
+import net.minecraft.world.item.AnimalArmorItem;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.core.particles.DustParticleOptions;
+import one.syx.mohorses.mixin.LivingEntityAccessor;
+import net.minecraft.nbt.CompoundTag;
+import one.syx.mohorses.Nbt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -14,7 +20,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,8 +28,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Prediction;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,12 +35,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,10 +48,9 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
-import net.minecraft.world.entity.animal.equine.ZombieHorse;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.ZombieHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -61,9 +62,7 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.Vec3;
 import one.syx.mohorses.item.HorseAmuletItem;
@@ -144,6 +143,8 @@ public class MoHorse extends AbstractChestedHorse {
     /// How far down the ground is looked for
     private static final double GROUND_RANGE = 8.0;
 
+    /// How high the clouds are in the overworld: the sky transformations happen above them
+    private static final double CLOUD_HEIGHT = 192.0;
     /// How fast a ridden winged horse climbs, in blocks per tick
     private static final double CLIMB_SPEED = 0.42;
     /// No plain jump still rises after this many ticks in the air (the strongest horses take about 12 to the top)
@@ -174,8 +175,8 @@ public class MoHorse extends AbstractChestedHorse {
     public static final TagKey<Block> ZEBRAS_SPAWNABLE_ON = TagKey.create(Registries.BLOCK, ModConstants.id("zebras_spawnable_on"));
 
     /// Natural spawning of zebras: like other animals, but also on sand and terracotta
-    public static boolean checkZebraSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
-        boolean bright = EntitySpawnReason.ignoresLightRequirements(reason) || level.getRawBrightness(pos, 0) > 8;
+    public static boolean checkZebraSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
+        boolean bright = MobSpawnType.ignoresLightRequirements(reason) || level.getRawBrightness(pos, 0) > 8;
 
         return bright && level.getBlockState(pos.below()).is(ZEBRAS_SPAWNABLE_ON);
     }
@@ -245,12 +246,10 @@ public class MoHorse extends AbstractChestedHorse {
         return super.canUseSlot(slot);
     }
 
+    /// Horse armor, but only what this kind wears (see [HorseKind#canWear])
     @Override
-    public boolean isEquippableInSlot(ItemStack stack, EquipmentSlot slot) {
-        if (slot == EquipmentSlot.BODY && !kind().canWear(stack))
-            return false;
-
-        return super.isEquippableInSlot(stack, slot);
+    public boolean isBodyArmorItem(ItemStack stack) {
+        return stack.getItem() instanceof AnimalArmorItem armor && armor.getBodyType() == AnimalArmorItem.BodyType.EQUESTRIAN && kind().canWear(stack);
     }
 
     @Override
@@ -295,7 +294,7 @@ public class MoHorse extends AbstractChestedHorse {
                     }
                     else {
                         stack.shrink(1);
-                        player.getInventory().placeItemBackInInventory(disc, Prediction.SERVER_ONLY);
+                        player.getInventory().placeItemBackInInventory(disc);
                     }
 
                     serverLevel.sendParticles(ParticleTypes.NOTE, getX(), getY() + getBbHeight() + 0.3, getZ(), 8, 0.5, 0.3, 0.5, 1.0);
@@ -305,7 +304,7 @@ public class MoHorse extends AbstractChestedHorse {
                 return InteractionResult.SUCCESS;
             }
 
-            DyeColor dye = stack.get(DataComponents.DYE);
+            DyeColor dye = stack.getItem() instanceof DyeItem dyeItem ? dyeItem.getDyeColor() : null;
 
             if (kind() == HorseKind.FAIRY_HORSE && dye != null && isTamed()) {
                 // Every Fairy Horse can be dyed once, whatever colour it was born with (white dye turns it white)
@@ -357,7 +356,7 @@ public class MoHorse extends AbstractChestedHorse {
     private @Nullable InteractionResult useEssence(Player player, ItemStack stack) {
         HorseKind kind = kind();
         // The sky transformations need the horse standing on the ground, above the clouds
-        boolean inTheSky = onGround() && getY() >= level().environmentAttributes().getValue(EnvironmentAttributes.CLOUD_HEIGHT, position()) + 4.0F;
+        boolean inTheSky = onGround() && getY() >= CLOUD_HEIGHT + 4.0F;
         HorseKind target = kind.transformedBy(stack, inTheSky);
 
         // The plain kinds become vanilla zombie horses
@@ -421,21 +420,21 @@ public class MoHorse extends AbstractChestedHorse {
 
         if (!armor.isEmpty() && !kind().canWear(armor)) {
             setItemSlot(EquipmentSlot.BODY, ItemStack.EMPTY);
-            spawnAtLocation(level, armor);
+            spawnAtLocation(armor);
         }
     }
 
     private void removeChest(ServerLevel level) {
-        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+        for (int i = 1; i < this.inventory.getContainerSize(); i++) {
             ItemStack stack = this.inventory.getItem(i);
 
             if (!stack.isEmpty()) {
-                spawnAtLocation(level, stack);
+                spawnAtLocation(stack);
                 this.inventory.setItem(i, ItemStack.EMPTY);
             }
         }
 
-        spawnAtLocation(level, Items.CHEST);
+        spawnAtLocation(Items.CHEST);
         setChest(false);
         createInventory();
     }
@@ -601,7 +600,7 @@ public class MoHorse extends AbstractChestedHorse {
             this.inventory.setItem(i, ItemStack.EMPTY);
         }
 
-        MoHorse transformed = convertTo(EntityRegistry.horse(target).get(), ConversionParams.single(this, true, false), EntitySpawnReason.CONVERSION, next -> {
+        MoHorse transformed = HorseTransfer.convert(this, EntityRegistry.horse(target).get(), next -> {
             HorseTransfer.copy(this, next, false);
             next.setAge(getAge());
             next.setTemper(getTemper());
@@ -691,7 +690,7 @@ public class MoHorse extends AbstractChestedHorse {
         if (childKind == null)
             return null;
 
-        MoHorse child = EntityRegistry.horse(childKind).get().create(level, EntitySpawnReason.BREEDING);
+        MoHorse child = EntityRegistry.horse(childKind).get().create(level);
 
         if (child != null) {
             setOffspringAttributes(partner, child);
@@ -730,7 +729,7 @@ public class MoHorse extends AbstractChestedHorse {
 
             if (!amulet.isEmpty()) {
                 HorseAmuletItem.makeSingleUse(amulet);
-                spawnAtLocation(level, amulet);
+                spawnAtLocation(amulet);
                 burst(level, ParticleTypes.END_ROD, 40);
 
                 return;
@@ -780,7 +779,7 @@ public class MoHorse extends AbstractChestedHorse {
         if (hasChest())
             removeChest(level);
 
-        ZombieHorse zombie = convertTo(EntityTypes.ZOMBIE_HORSE, ConversionParams.single(this, true, false), next -> HorseTransfer.copy(this, next, false));
+        ZombieHorse zombie = HorseTransfer.convert(this, EntityType.ZOMBIE_HORSE, next -> HorseTransfer.copy(this, next, false));
 
         if (zombie != null) {
             HorseEvents.awardOwner(zombie, HorseEvents.ZOMBIE_HORSE);
@@ -800,10 +799,10 @@ public class MoHorse extends AbstractChestedHorse {
 
     public static void spawnMaggots(ServerLevel level, LivingEntity horse, int count) {
         for (int i = 0; i < count; i++) {
-            MaggotEntity maggot = EntityRegistry.MAGGOT.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+            MaggotEntity maggot = EntityRegistry.MAGGOT.get().create(level);
 
             if (maggot != null) {
-                maggot.snapTo(horse.getRandomX(0.6), horse.getY(), horse.getRandomZ(0.6), horse.getRandom().nextFloat() * 360.0F, 0.0F);
+                maggot.moveTo(horse.getRandomX(0.6), horse.getY(), horse.getRandomZ(0.6), horse.getRandom().nextFloat() * 360.0F, 0.0F);
                 level.addFreshEntity(maggot);
             }
         }
@@ -886,13 +885,17 @@ public class MoHorse extends AbstractChestedHorse {
         if (hasChest())
             removeChest(level);
 
-        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.SADDLE, EquipmentSlot.BODY}) {
-            ItemStack stack = getItemBySlot(slot);
+        // The saddle is the first slot of the inventory
+        ItemStack saddle = this.inventory.getItem(0);
 
-            if (!stack.isEmpty()) {
-                spawnAtLocation(level, stack);
-                setItemSlot(slot, ItemStack.EMPTY);
-            }
+        if (!saddle.isEmpty()) {
+            spawnAtLocation(saddle);
+            this.inventory.setItem(0, ItemStack.EMPTY);
+        }
+
+        if (!getBodyArmorItem().isEmpty()) {
+            spawnAtLocation(getBodyArmorItem());
+            setBodyArmorItem(ItemStack.EMPTY);
         }
 
         burst(level, ParticleTypes.END_ROD, 40);
@@ -926,7 +929,7 @@ public class MoHorse extends AbstractChestedHorse {
             Vec3 movement = getDeltaMovement();
 
             // A jump that rises faster is not slowed down
-            if (player.isJumping() && movement.y < CLIMB_SPEED)
+            if (((LivingEntityAccessor)player).mohorses$isJumping() && movement.y < CLIMB_SPEED)
                 setDeltaMovement(movement.x, Math.min(movement.y + 0.12, CLIMB_SPEED), movement.z);
 
             // Not a jump later on, when it lands
@@ -969,6 +972,9 @@ public class MoHorse extends AbstractChestedHorse {
     @Override
     public void aiStep() {
         super.aiStep();
+
+        if (!level().isClientSide())
+            burnInDaylight();
 
         // Wings turn a fall into a glide
         if (kind().canFly() && !onGround() && !isInWater()) {
@@ -1055,7 +1061,7 @@ public class MoHorse extends AbstractChestedHorse {
     private void ignite(ServerLevel level) {
         this.flameTicks = FLAME_DURATION;
 
-        addEffect(new MobEffectInstance(MobEffects.SPEED, FLAME_DURATION, 1));
+        addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, FLAME_DURATION, 1));
         burst(level, ParticleTypes.FLAME, 30);
         playSound(SoundEvents.FIRECHARGE_USE, 1.0F, 1.0F);
     }
@@ -1065,7 +1071,7 @@ public class MoHorse extends AbstractChestedHorse {
         BlockPos pos = BlockPos.containing(behind.x, getY(), behind.z);
 
         // Without mob griefing no fire blocks are placed, so the trail is drawn as a denser, purely visual blaze instead
-        if (!level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+        if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             level.sendParticles(ParticleTypes.FLAME, behind.x, getY() + 0.15, behind.z, 12, 0.4, 0.15, 0.4, 0.015);
             level.sendParticles(ParticleTypes.SMALL_FLAME, behind.x, getY() + 0.5, behind.z, 6, 0.35, 0.3, 0.35, 0.01);
             level.sendParticles(ParticleTypes.SMOKE, behind.x, getY() + 0.8, behind.z, 2, 0.3, 0.2, 0.3, 0.01);
@@ -1083,7 +1089,7 @@ public class MoHorse extends AbstractChestedHorse {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
         output.putInt("FlameTicks", this.flameTicks);
         output.putInt("DecayStage", getDecayStage());
@@ -1107,13 +1113,13 @@ public class MoHorse extends AbstractChestedHorse {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        this.flameTicks = input.getIntOr("FlameTicks", 0);
-        this.entityData.set(DATA_DECAY_STAGE, input.getIntOr("DecayStage", 0));
-        this.decayTicks = input.getIntOr("DecayTicks", 0);
+        this.flameTicks = Nbt.getIntOr(input, "FlameTicks", 0);
+        this.entityData.set(DATA_DECAY_STAGE, Nbt.getIntOr(input, "DecayStage", 0));
+        this.decayTicks = Nbt.getIntOr(input, "DecayTicks", 0);
 
-        String fairyColor = input.getStringOr("FairyColor", "");
+        String fairyColor = Nbt.getStringOr(input, "FairyColor", "");
 
         for (DyeColor color : DyeColor.values()) {
             if (color.getSerializedName().equals(fairyColor))
@@ -1121,21 +1127,21 @@ public class MoHorse extends AbstractChestedHorse {
         }
 
         // Saves from before this flag existed: a coloured Fairy Horse was a dyed one back then
-        this.fairyDyed = input.getBooleanOr("FairyDyed", !fairyColor.isEmpty());
+        this.fairyDyed = Nbt.getBooleanOr(input, "FairyDyed", !fairyColor.isEmpty());
 
-        String target = input.getStringOr("TransformTarget", "");
+        String target = Nbt.getStringOr(input, "TransformTarget", "");
 
         if (target.equals("zombie_horse")) {
             this.entityData.set(DATA_TRANSFORM_TARGET, ZOMBIE_HORSE_TARGET);
-            this.entityData.set(DATA_TRANSFORM_TICKS, Math.max(1, input.getIntOr("TransformTicks", TRANSFORM_DURATION)));
+            this.entityData.set(DATA_TRANSFORM_TICKS, Math.max(1, Nbt.getIntOr(input, "TransformTicks", TRANSFORM_DURATION)));
         }
 
-        this.maggotsLeft = input.getIntOr("MaggotsLeft", 0);
+        this.maggotsLeft = Nbt.getIntOr(input, "MaggotsLeft", 0);
 
         for (HorseKind kind : HorseKind.values()) {
             if (kind.id().equals(target)) {
                 this.entityData.set(DATA_TRANSFORM_TARGET, kind.ordinal() + 1);
-                this.entityData.set(DATA_TRANSFORM_TICKS, Math.max(1, input.getIntOr("TransformTicks", TRANSFORM_DURATION)));
+                this.entityData.set(DATA_TRANSFORM_TICKS, Math.max(1, Nbt.getIntOr(input, "TransformTicks", TRANSFORM_DURATION)));
             }
         }
     }
@@ -1154,7 +1160,7 @@ public class MoHorse extends AbstractChestedHorse {
             ahead = chargeTarget.position().subtract(position()).multiply(1, 0, 1).normalize().scale(1.2);
 
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().move(ahead).inflate(0.3), entity -> entity != this && !entity.isPassengerOfSameVehicle(this) && entity.isAlive() && !entity.isAlliedTo(rider))) {
-            if (target.hurtServer(level, damageSources().mobAttack(this), UNICORN_CHARGE_DAMAGE)) {
+            if (target.hurt(damageSources().mobAttack(this), UNICORN_CHARGE_DAMAGE)) {
                 target.push(ahead.x * 1.1, 0.55, ahead.z * 1.1);
                 level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 15, 0.3, 0.3, 0.3, 0.2);
                 level.sendParticles(ParticleRegistry.UNICORN_STAR.get(), target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 10, 0.3, 0.3, 0.3, 0.05);
@@ -1181,7 +1187,7 @@ public class MoHorse extends AbstractChestedHorse {
         this.entityData.set(DATA_CHARGE_TICKS, CHARGE_DURATION);
         this.ramCooldown = 0;
         // An angry neigh, but no rearing: it charges off at once
-        clearStanding();
+        setStanding(false);
         HorseEvents.award(getControllingPassenger(), HorseEvents.UNICORN_CHARGE);
         playSound(getAngrySound(), 1.0F, 1.0F);
 
@@ -1270,11 +1276,15 @@ public class MoHorse extends AbstractChestedHorse {
         return false;
     }
 
-    /// Winged horses are flying mounts, like the happy ghast: without this, a dedicated server that doesn't allow
-    /// flight kicks the rider for "flying" after a few seconds in the air
+    /// Winged horses are flying mounts: without this, a dedicated server that doesn't allow flight kicks the rider for
+    /// "flying" after a few seconds in the air. It only asks for the gravity of the mount, which the server doesn't use
+    /// otherwise for a horse its rider steers.
     @Override
-    public boolean isFlyingVehicle() {
-        return kind().canFly();
+    protected double getDefaultGravity() {
+        if (kind().canFly() && !level().isClientSide() && getControllingPassenger() instanceof Player)
+            return 0.0;
+
+        return super.getDefaultGravity();
     }
 
     public boolean isFlying() {
@@ -1299,10 +1309,14 @@ public class MoHorse extends AbstractChestedHorse {
         return (kind() != HorseKind.ZEBRA || isTamed()) && super.canAddPassenger(passenger);
     }
 
-    /// Like on vanilla zombie horses, horse armor shields the undead from the sun (and wears down doing it)
-    @Override
-    protected EquipmentSlot sunProtectionSlot() {
-        return EquipmentSlot.BODY;
+    /// The undead with flesh on them burn in daylight, like zombies; horse armor shields them
+    public boolean burnsInDaylight() {
+        return kind().decaysInto() != null;
+    }
+
+    private void burnInDaylight() {
+        if (burnsInDaylight() && isAlive() && getBodyArmorItem().isEmpty() && isSunBurnTick())
+            igniteForSeconds(8.0F);
     }
 
     /// Winged horses don't rear up in mid-air, so they don't for a jump either
@@ -1390,10 +1404,20 @@ public class MoHorse extends AbstractChestedHorse {
         this.wingBeat = approach(this.wingBeat, climbing ? 1.0F : 0.0F, 0.1F);
     }
 
+    /// How much the sky light is dimmed now, from 0 (day) to 11 (night). The client of this version works it out only when it
+    /// joins a world (Level.updateSkyBrightness), so it is worked out here the same way.
+    private static int skyDarken(Level level) {
+        double rain = 1.0 - level.getRainLevel(1.0F) * 5.0F / 16.0;
+        double thunder = 1.0 - level.getThunderLevel(1.0F) * 5.0F / 16.0;
+        double daylight = 0.5 + 2.0 * Mth.clamp(Mth.cos(level.getTimeOfDay(1.0F) * Mth.TWO_PI), -0.25, 0.25);
+
+        return (int)((1.0 - daylight * rain * thunder) * 11.0);
+    }
+
     /// Client-side only: how dark it is, eased so that the aura doesn't jump from block to block, and the particles in it
     private void tickAura() {
         BlockPos pos = BlockPos.containing(getEyePosition());
-        int light = Math.max(level().getBrightness(LightLayer.SKY, pos) - level().getSkyDarken(), level().getBrightness(LightLayer.BLOCK, pos));
+        int light = Math.max(level().getBrightness(LightLayer.SKY, pos) - skyDarken(level()), level().getBrightness(LightLayer.BLOCK, pos));
 
         this.darknessO = this.darkness;
         this.darkness = approach(this.darkness, 1.0F - Mth.clamp(light / 12.0F, 0.0F, 1.0F), 0.04F);
@@ -1507,7 +1531,7 @@ public class MoHorse extends AbstractChestedHorse {
         Vec3 from = new Vec3(getRandomX(0.9), getY() + 0.3 + this.random.nextDouble() * 1.5, getRandomZ(0.9));
         Vec3 to = from.add((this.random.nextDouble() - 0.5) * 0.8, 0.5 + this.random.nextDouble() * 0.6, (this.random.nextDouble() - 0.5) * 0.8);
 
-        level().addParticle(new TrailParticleOption(to, color & 0xFFFFFF, 25 + this.random.nextInt(20)), from.x, from.y, from.z, 0.0, 0.0, 0.0);
+        level().addParticle(new DustParticleOptions(Vec3.fromRGB24(color).toVector3f(), 0.7F), from.x, from.y, from.z, (to.x - from.x) * 0.3, (to.y - from.y) * 0.3, (to.z - from.z) * 0.3);
     }
 
     /// Client-side only: in real flight the legs sweep back, but not during a jump. A jump only rises for the first few
@@ -1612,6 +1636,6 @@ public class MoHorse extends AbstractChestedHorse {
         if (voice != null)
             return voice.angry().get();
 
-        return kind().decaysInto() != null ? SoundEvents.ZOMBIE_HORSE_ANGRY : SoundEvents.HORSE_ANGRY;
+        return kind().decaysInto() != null ? SoundEvents.ZOMBIE_HORSE_AMBIENT : SoundEvents.HORSE_ANGRY;
     }
 }

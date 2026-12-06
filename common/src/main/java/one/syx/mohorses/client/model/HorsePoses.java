@@ -1,9 +1,6 @@
 package one.syx.mohorses.client.model;
 
-import net.minecraft.client.model.animal.equine.EquineSaddleModel;
-import net.minecraft.client.model.animal.equine.HorseModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.entity.state.EquineRenderState;
 import net.minecraft.util.Mth;
 import one.syx.mohorses.client.renderer.MoHorseRenderState;
 
@@ -19,7 +16,7 @@ public final class HorsePoses {
         // Ghosts don't walk: like in Mo' Creatures they hover a little above the ground with their legs swept back,
         // drifting gently. Walking only makes the legs sway a bit further back. Winged horses do the same in flight.
         if (state.legSweep > 0.0F) {
-            float sweep = Mth.smoothstep(state.legSweep);
+            float sweep = state.legSweep * state.legSweep * (3.0F - 2.0F * state.legSweep);
             float walk = Math.min(state.walkAnimationSpeed, 1.0F) * 0.25F;
             float leftFront, rightFront, leftHind, rightHind;
 
@@ -63,36 +60,6 @@ public final class HorsePoses {
         // A charging unicorn lowers its head, horn pointing forward, for as long as the charge does damage
         if (state.charging)
             head.xRot += CHARGE_HEAD_DOWN;
-    }
-
-    /// The vanilla saddle (with bridle and reins), posed like the horse
-    public static class Saddle extends EquineSaddleModel {
-        public Saddle(ModelPart root) {
-            super(root);
-        }
-
-        @Override
-        public void setupAnim(EquineRenderState state) {
-            super.setupAnim(state);
-
-            if (state instanceof MoHorseRenderState horse)
-                apply(horse, this.headParts, this.leftFrontLeg, this.rightFrontLeg, this.leftHindLeg, this.rightHindLeg);
-        }
-    }
-
-    /// The vanilla horse armor, posed like the horse
-    public static class Armor extends HorseModel {
-        public Armor(ModelPart root) {
-            super(root);
-        }
-
-        @Override
-        public void setupAnim(EquineRenderState state) {
-            super.setupAnim(state);
-
-            if (state instanceof MoHorseRenderState horse)
-                apply(horse, this.headParts, this.leftFrontLeg, this.rightFrontLeg, this.leftHindLeg, this.rightHindLeg);
-        }
     }
 
     private HorsePoses() {}

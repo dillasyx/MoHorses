@@ -1,9 +1,9 @@
 package one.syx.mohorses.entity;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.equine.Donkey;
-import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.entity.animal.horse.Donkey;
+import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import one.syx.mohorses.ModConstants;
@@ -65,8 +65,8 @@ public enum HorseKind {
 
     private final String id;
     private final Shape shape;
-    private final Identifier[] textures;
-    private final Identifier[] foalTextures;
+    private final ResourceLocation[] textures;
+    private final ResourceLocation[] foalTextures;
     private final ArmorRule armorRule;
     private final boolean canFly;
     private final boolean fireImmune;
@@ -81,8 +81,8 @@ public enum HorseKind {
         this.fireImmune = fireImmune;
         this.breedsWithFood = breedsWithFood;
         this.donkeyLike = donkeyLike;
-        this.textures = new Identifier[textures.length];
-        this.foalTextures = new Identifier[textures.length];
+        this.textures = new ResourceLocation[textures.length];
+        this.foalTextures = new ResourceLocation[textures.length];
 
         for (int i = 0; i < textures.length; i++) {
             this.textures[i] = ModConstants.id("textures/entity/" + textures[i] + ".png");
@@ -102,8 +102,8 @@ public enum HorseKind {
 
     /// The texture to show. Kinds with several textures (Nightmare) cycle through them.
     /// Foals use the `_baby` variant, laid out for the vanilla foal model.
-    public Identifier texture(double ageInTicks, boolean foal) {
-        Identifier[] textures = foal ? this.foalTextures : this.textures;
+    public ResourceLocation texture(double ageInTicks, boolean foal) {
+        ResourceLocation[] textures = foal ? this.foalTextures : this.textures;
 
         if (textures.length == 1)
             return textures[0];

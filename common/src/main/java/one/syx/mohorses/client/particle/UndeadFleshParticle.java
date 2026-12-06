@@ -3,18 +3,19 @@ package one.syx.mohorses.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.RandomSource;
 
 /// A bit of rotten flesh dropping off a zombie horse: it tumbles to the ground, lies there for a moment and is gone
-public class UndeadFleshParticle extends SingleQuadParticle {
+public class UndeadFleshParticle extends TextureSheetParticle {
     private int groundTicks;
 
     protected UndeadFleshParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
-        super(level, x, y, z, sprite);
+        super(level, x, y, z);
+        setSprite(sprite);
 
         this.gravity = 0.9F;
         this.lifetime = 120;
@@ -40,8 +41,8 @@ public class UndeadFleshParticle extends SingleQuadParticle {
     }
 
     @Override
-    protected SingleQuadParticle.Layer getLayer() {
-        return SingleQuadParticle.Layer.OPAQUE;
+    public ParticleRenderType getRenderType() {
+        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
     }
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {
@@ -52,8 +53,8 @@ public class UndeadFleshParticle extends SingleQuadParticle {
         }
 
         @Override
-        public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z, double xAux, double yAux, double zAux, RandomSource random) {
-            return new UndeadFleshParticle(level, x, y, z, this.sprites.get(random));
+        public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z, double xAux, double yAux, double zAux) {
+            return new UndeadFleshParticle(level, x, y, z, this.sprites.get(level.random));
         }
     }
 }

@@ -1,6 +1,6 @@
 package one.syx.mohorses.mixin;
 
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
+import net.minecraft.world.entity.projectile.ThrownEgg;
 import net.minecraft.world.phys.EntityHitResult;
 import one.syx.mohorses.entity.EggNuzzle;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,9 +1,9 @@
 package one.syx.mohorses;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.advancements.triggers.CriterionTrigger;
+import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
@@ -13,6 +13,7 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -23,7 +24,8 @@ import one.syx.mohorses.entity.MoHorse;
 import one.syx.mohorses.entity.WildNightmare;
 import one.syx.mohorses.entity.WildUnicorn;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
@@ -42,17 +44,17 @@ public final class ModMain {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_REGISTRY = DeferredRegister.create(Registries.PARTICLE_TYPE, ModConstants.MODID);
     public static final DeferredRegister<EntityType<?>> ENTITY_REGISTRY = DeferredRegister.create(Registries.ENTITY_TYPE, ModConstants.MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TAB_REGISTRY = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ModConstants.MODID);
-    public static final DeferredRegister<MapCodec<? extends LootItemCondition>> LOOT_CONDITION_REGISTRY = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, ModConstants.MODID);
+    public static final DeferredRegister<LootItemConditionType> LOOT_CONDITION_REGISTRY = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, ModConstants.MODID);
     public static final DeferredRegister<CriterionTrigger<?>> TRIGGER_REGISTRY = DeferredRegister.create(Registries.TRIGGER_TYPE, ModConstants.MODID);
     public static final DeferredRegister<Item> ITEM_REGISTRY = DeferredRegister.create(Registries.ITEM, ModConstants.MODID);
 
     /// Extra drops for vanilla loot tables, collected from the common code and applied when the tables load
     static final List<ExtraDrop> EXTRA_DROPS = new ArrayList<>();
 
-    record ExtraDrop(Identifier lootTableId, Supplier<? extends Item> item, LootItemCondition condition) {}
+    record ExtraDrop(ResourceLocation lootTableId, Supplier<? extends Item> item, LootItemCondition condition) {}
 
     public ModMain(FMLJavaModLoadingContext context) {
-        final BusGroup busGroup = context.getModBusGroup();
+        final IEventBus busGroup = context.getModEventBus();
 
         SOUND_EVENT_REGISTRY.register(busGroup);
         PARTICLE_REGISTRY.register(busGroup);
@@ -62,9 +64,9 @@ public final class ModMain {
         TRIGGER_REGISTRY.register(busGroup);
         ITEM_REGISTRY.register(busGroup);
 
-        EntityAttributeCreationEvent.BUS.addListener(event -> EntityRegistry.registerEntityAttributes(event::put));
+        busGroup.addListener((Consumer<EntityAttributeCreationEvent>) event -> EntityRegistry.registerEntityAttributes(event::put));
         // Where zebras and wild Nightmares spawn is set in data/mohorses/forge/biome_modifier, these are their spawn rules
-        SpawnPlacementRegisterEvent.BUS.addListener(event -> {
+        busGroup.addListener((Consumer<SpawnPlacementRegisterEvent>) event -> {
             event.register(EntityRegistry.horse(HorseKind.ZEBRA).get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     MoHorse::checkZebraSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
             event.register(EntityRegistry.WILD_NIGHTMARE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
@@ -72,8 +74,8 @@ public final class ModMain {
             event.register(EntityRegistry.WILD_UNICORN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     WildUnicorn::checkSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
         });
-        LootTableLoadEvent.BUS.addListener(ModMain::addExtraDrops);
-        PlayerInteractEvent.RightClickBlock.BUS.addListener((Consumer<PlayerInteractEvent.RightClickBlock>)event ->
+        MinecraftForge.EVENT_BUS.addListener(ModMain::addExtraDrops);
+        MinecraftForge.EVENT_BUS.addListener((Consumer<PlayerInteractEvent.RightClickBlock>)event ->
                 ComposterListener.onBlockUsed(event.getLevel(), event.getPos(), event.getItemStack()));
 
         ModCommon.init();

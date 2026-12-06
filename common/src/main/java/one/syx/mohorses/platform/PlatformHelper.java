@@ -1,9 +1,9 @@
 package one.syx.mohorses.platform;
 
-import com.mojang.serialization.MapCodec;
-import net.minecraft.advancements.triggers.CriterionTrigger;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -34,10 +34,10 @@ public interface PlatformHelper {
     <T extends CriterionTrigger<?>> Supplier<T> registerTrigger(String id, Supplier<T> trigger);
 
     /// Register a new loot condition type
-    <T extends MapCodec<? extends LootItemCondition>> Supplier<T> registerLootCondition(String id, Supplier<T> codec);
+    <T extends LootItemConditionType> Supplier<T> registerLootCondition(String id, Supplier<T> type);
 
     CreativeModeTab.Builder newCreativeTabBuilder();
 
     /// Add an extra single-item drop, guarded by the given condition, to an existing (vanilla) loot table
-    void addEntityDrop(Identifier lootTableId, Supplier<? extends Item> item, LootItemCondition condition);
+    void addEntityDrop(ResourceLocation lootTableId, Supplier<? extends Item> item, LootItemCondition condition);
 }

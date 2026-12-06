@@ -3,15 +3,15 @@ package one.syx.mohorses.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.RandomSource;
 
 /// The little stars a unicorn leaves behind in the air: they glow, drift down slowly,
 /// shrink and fade. Each one is white with a faint pastel tint.
-public class UnicornStarParticle extends SingleQuadParticle {
+public class UnicornStarParticle extends TextureSheetParticle {
     private static final float[][] TINTS = {
             {1.0F, 1.0F, 1.0F}, {1.0F, 0.85F, 0.95F}, {0.85F, 0.92F, 1.0F}, {1.0F, 0.97F, 0.8F}, {0.92F, 0.85F, 1.0F}
     };
@@ -19,7 +19,8 @@ public class UnicornStarParticle extends SingleQuadParticle {
     private final float startSize;
 
     protected UnicornStarParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, TextureAtlasSprite sprite) {
-        super(level, x, y, z, sprite);
+        super(level, x, y, z);
+        setSprite(sprite);
 
         this.gravity = 0.02F;
         this.friction = 0.92F;
@@ -49,13 +50,13 @@ public class UnicornStarParticle extends SingleQuadParticle {
     }
 
     @Override
-    protected SingleQuadParticle.Layer getLayer() {
-        return SingleQuadParticle.Layer.TRANSLUCENT;
+    public ParticleRenderType getRenderType() {
+        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
     /// Stars shine in the dark
     @Override
-    public int getLightCoords(float partialTick) {
+    public int getLightColor(float partialTick) {
         return 15728880;
     }
 
@@ -67,8 +68,8 @@ public class UnicornStarParticle extends SingleQuadParticle {
         }
 
         @Override
-        public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z, double xAux, double yAux, double zAux, RandomSource random) {
-            return new UnicornStarParticle(level, x, y, z, xAux, yAux, zAux, this.sprites.get(random));
+        public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z, double xAux, double yAux, double zAux) {
+            return new UnicornStarParticle(level, x, y, z, xAux, yAux, zAux, this.sprites.get(level.random));
         }
     }
 }

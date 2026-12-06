@@ -1,12 +1,12 @@
 package one.syx.mohorses.entity;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.animation.object.PlayState;
-import com.geckolib.util.GeckoLibUtil;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -80,9 +80,9 @@ public class MaggotEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<MaggotEntity>("move", 5, test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
-        controllers.add(new AnimationController<MaggotEntity>("wiggle", 0, test -> {
-            if (test.animatable().isWiggling() && !test.isMoving())
+        controllers.add(new AnimationController<MaggotEntity>(this, "move", 5, test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
+        controllers.add(new AnimationController<MaggotEntity>(this, "wiggle", 0, test -> {
+            if (test.getAnimatable().isWiggling() && !test.isMoving())
                 return test.setAndContinue(WIGGLE);
 
             return PlayState.STOP;

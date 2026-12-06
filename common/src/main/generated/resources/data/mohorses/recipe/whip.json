@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "A": "minecraft:lead",
-    "L": "minecraft:leather",
-    "N": "minecraft:iron_nugget",
-    "U": "mohorses:unicorn_horn"
+    "A": {
+      "item": "minecraft:lead"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "U": {
+      "item": "mohorses:unicorn_horn"
+    }
   },
   "pattern": [
     "NAA",
@@ -13,6 +21,7 @@
     "N U"
   ],
   "result": {
+    "count": 1,
     "id": "mohorses:whip"
   }
 }

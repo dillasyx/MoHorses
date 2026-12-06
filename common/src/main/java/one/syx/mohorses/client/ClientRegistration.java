@@ -1,5 +1,16 @@
 package one.syx.mohorses.client;
 
+import java.util.List;
+import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.FastColor;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.CustomData;
+import one.syx.mohorses.ModConstants;
+import one.syx.mohorses.registry.ItemRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -9,7 +20,6 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.world.entity.EntityTypes;
 import one.syx.mohorses.client.model.MoHorseModel;
 import one.syx.mohorses.client.particle.FeatherParticle;
 import one.syx.mohorses.client.particle.TinyBatParticle;
@@ -34,7 +44,7 @@ public final class ClientRegistration {
     public static void registerRenderers(BiConsumer<EntityType<? extends Entity>, EntityRendererProvider> entityRenderers) {
         entityRenderers.accept(EntityRegistry.MAGGOT.get(), MaggotRenderer::new);
         // Replaces the vanilla zombie horse renderer, to show the rotting stages
-        entityRenderers.accept(EntityTypes.ZOMBIE_HORSE, DecayingZombieHorseRenderer::new);
+        entityRenderers.accept(EntityType.ZOMBIE_HORSE, DecayingZombieHorseRenderer::new);
 
         EntityRendererProvider<MoHorse> wildNightmare = context -> new MoHorseRenderer(context, HorseKind.NIGHTMARE);
 
@@ -58,6 +68,26 @@ public final class ClientRegistration {
         registrar.accept(ParticleRegistry.FEATHER.get(), FeatherParticle.Provider::new);
         registrar.accept(ParticleRegistry.DARK_FEATHER.get(), FeatherParticle.Provider::new);
         registrar.accept(ParticleRegistry.TINY_BAT.get(), TinyBatParticle.Provider::new);
+    }
+
+    /// The Fairy Horse spawn egg: its second layer (wings and mane) in the colour the egg spawns, pink for the plain egg
+    public static void registerItemColors(BiConsumer<ItemColor, Item> registrar) {
+        registrar.accept((stack, layer) -> {
+            if (layer != 1)
+                return -1;
+
+            CompoundTag data = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY).copyTag();
+            DyeColor color = data.contains("FairyColor") ? DyeColor.byName(data.getString("FairyColor"), null) : null;
+
+            return FastColor.ARGB32.opaque(color != null ? color.getTextureDiffuseColor() : 0xF2B8EC);
+        }, ItemRegistry.horseSpawnEgg(HorseKind.FAIRY_HORSE).get());
+    }
+
+    /// Full amulets show their "_full" texture (see the item models)
+    public static void registerItemProperties() {
+        for (Supplier<? extends Item> amulet : List.of(ItemRegistry.PET_AMULET, ItemRegistry.PEGASUS_AMULET, ItemRegistry.FAIRY_AMULET, ItemRegistry.BONE_AMULET, ItemRegistry.GHOST_AMULET)) {
+            ItemProperties.register(amulet.get(), ModConstants.id("full"), (stack, level, entity, seed) -> stack.has(DataComponents.ENTITY_DATA) ? 1.0F : 0.0F);
+        }
     }
 
     /// Register the model layers of the horse shapes

@@ -1,7 +1,7 @@
 package one.syx.mohorses.registry;
 
-import com.mojang.serialization.MapCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import one.syx.mohorses.ModConstants;
 import one.syx.mohorses.loot.HeartDropCondition;
@@ -10,8 +10,8 @@ import java.util.function.Supplier;
 
 /// Extra heart drops added to vanilla entity loot tables. They only drop on player kills, Looting adds 1% per level.
 public final class LootTableRegistry {
-    public static final Supplier<MapCodec<HeartDropCondition>> HEART_DROP =
-            ModConstants.PLATFORM.registerLootCondition("heart_drop", () -> HeartDropCondition.MAP_CODEC);
+    public static final Supplier<LootItemConditionType> HEART_DROP =
+            ModConstants.PLATFORM.registerLootCondition("heart_drop", () -> new LootItemConditionType(HeartDropCondition.MAP_CODEC));
 
     private static final float LOOTING_BONUS = 0.01f;
 
@@ -45,7 +45,7 @@ public final class LootTableRegistry {
     }
 
     private static void drop(String vanillaEntity, Supplier<? extends Item> item, float chance) {
-        ModConstants.PLATFORM.addEntityDrop(Identifier.withDefaultNamespace("entities/" + vanillaEntity), item,
+        ModConstants.PLATFORM.addEntityDrop(ResourceLocation.withDefaultNamespace("entities/" + vanillaEntity), item,
                 new HeartDropCondition(chance, LOOTING_BONUS));
     }
 }

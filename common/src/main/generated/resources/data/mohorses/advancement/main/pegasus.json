@@ -13,6 +13,7 @@
       "translate": "advancements.mohorses.pegasus.description"
     },
     "icon": {
+      "count": 1,
       "id": "mohorses:pegasus_spawn_egg"
     },
     "title": {

@@ -13,6 +13,7 @@
       "translate": "advancements.mohorses.nightmare.description"
     },
     "icon": {
+      "count": 1,
       "id": "mohorses:nightmare_spawn_egg"
     },
     "title": {

@@ -1,10 +1,12 @@
 package one.syx.mohorses.registry;
 
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.AnimalArmorItem;
+import one.syx.mohorses.item.ModSpawnEggItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.component.CustomModelData;
-import net.minecraft.world.item.component.TypedEntityData;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -20,7 +22,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.equipment.Equippable;
 import one.syx.mohorses.ModConstants;
 import one.syx.mohorses.entity.HorseKind;
 import one.syx.mohorses.item.HorseAmuletItem;
@@ -39,15 +40,15 @@ public final class ItemRegistry {
     public static void init() {}
 
     // SPAWN EGGS
-    public static final Supplier<SpawnEggItem> WILD_NIGHTMARE_SPAWN_EGG = register("wild_nightmare_spawn_egg", SpawnEggItem::new, properties -> properties.spawnEgg(EntityRegistry.WILD_NIGHTMARE.get()));
-    public static final Supplier<SpawnEggItem> WILD_UNICORN_SPAWN_EGG = register("wild_unicorn_spawn_egg", SpawnEggItem::new, properties -> properties.spawnEgg(EntityRegistry.WILD_UNICORN.get()));
-    public static final Supplier<SpawnEggItem> MAGGOT_SPAWN_EGG = register("maggot_spawn_egg", SpawnEggItem::new, properties -> properties.spawnEgg(EntityRegistry.MAGGOT.get()));
+    public static final Supplier<ModSpawnEggItem> WILD_NIGHTMARE_SPAWN_EGG = register("wild_nightmare_spawn_egg", properties -> new ModSpawnEggItem(EntityRegistry.WILD_NIGHTMARE, properties));
+    public static final Supplier<ModSpawnEggItem> WILD_UNICORN_SPAWN_EGG = register("wild_unicorn_spawn_egg", properties -> new ModSpawnEggItem(EntityRegistry.WILD_UNICORN, properties));
+    public static final Supplier<ModSpawnEggItem> MAGGOT_SPAWN_EGG = register("maggot_spawn_egg", properties -> new ModSpawnEggItem(EntityRegistry.MAGGOT, properties));
 
-    private static final Map<HorseKind, Supplier<SpawnEggItem>> HORSE_SPAWN_EGGS = new EnumMap<>(HorseKind.class);
+    private static final Map<HorseKind, Supplier<ModSpawnEggItem>> HORSE_SPAWN_EGGS = new EnumMap<>(HorseKind.class);
 
     static {
         for (HorseKind kind : HorseKind.values()) {
-            HORSE_SPAWN_EGGS.put(kind, register(kind.id() + "_spawn_egg", SpawnEggItem::new, properties -> properties.spawnEgg(EntityRegistry.horse(kind).get())));
+            HORSE_SPAWN_EGGS.put(kind, register(kind.id() + "_spawn_egg", properties -> new ModSpawnEggItem(EntityRegistry.horse(kind), properties)));
         }
     }
 
@@ -56,16 +57,18 @@ public final class ItemRegistry {
         ItemStack stack = new ItemStack(HORSE_SPAWN_EGGS.get(HorseKind.FAIRY_HORSE).get());
         CompoundTag data = new CompoundTag();
 
+        data.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(EntityRegistry.horse(HorseKind.FAIRY_HORSE).get()).toString());
         data.putString("FairyColor", color.getSerializedName());
-        stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(EntityRegistry.horse(HorseKind.FAIRY_HORSE).get(), data));
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(color.getTextureDiffuseColor())));
+        stack.set(DataComponents.ENTITY_DATA, CustomData.of(data));
+        // The egg's wings are tinted in this colour (see the item colours of the client)
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(color.getId() + 1));
         stack.set(DataComponents.ITEM_NAME, Component.translatable("item.mohorses.fairy_horse_spawn_egg.colored", Component.translatable("color.minecraft." + color.getName())));
 
         return stack;
     }
 
     /// The spawn egg of a horse kind
-    public static Supplier<SpawnEggItem> horseSpawnEgg(HorseKind kind) {
+    public static Supplier<ModSpawnEggItem> horseSpawnEgg(HorseKind kind) {
         return HORSE_SPAWN_EGGS.get(kind);
     }
 
@@ -88,18 +91,9 @@ public final class ItemRegistry {
     /// The entity types that wear Crystal Horse Armor: the kinds with [HorseKind.ArmorRule#CRYSTAL]
     public static final TagKey<EntityType<?>> CAN_WEAR_CRYSTAL_HORSE_ARMOR = TagKey.create(Registries.ENTITY_TYPE, ModConstants.id("can_wear_crystal_horse_armor"));
 
-    public static final Supplier<Item> CRYSTAL_HORSE_ARMOR = register("crystal_horse_armor", Item::new, properties -> properties
-            .stacksTo(1)
-            .horseArmor(ArmorMaterialRegistry.CRYSTAL)
-            // Vanilla would let every horse wear it; this one is for the magical horses only
-            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.BODY)
-                    .setEquipSound(SoundEvents.HORSE_ARMOR)
-                    .setAsset(ArmorMaterialRegistry.CRYSTAL_KEY)
-                    .setAllowedEntities(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE).getOrThrow(CAN_WEAR_CRYSTAL_HORSE_ARMOR))
-                    .setDamageOnHurt(false)
-                    .setCanBeSheared(true)
-                    .setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
-                    .build()));
+    /// Vanilla would let every horse wear it; this one is for the magical horses only (see MoHorse#isBodyArmorItem and
+    /// HorseMixin)
+    public static final Supplier<AnimalArmorItem> CRYSTAL_HORSE_ARMOR = register("crystal_horse_armor", properties -> new AnimalArmorItem(ArmorMaterialRegistry.CRYSTAL.get(), AnimalArmorItem.BodyType.EQUESTRIAN, false, properties.stacksTo(1)));
 
     // MATERIAL ITEMS
     public static final Supplier<Item> UNICORN_HORN = register("unicorn_horn", Item::new);
@@ -183,6 +177,6 @@ public final class ItemRegistry {
 
     /// Register an item with custom [Item.Properties]
     private static <T extends Item> Supplier<T> register(String id, Function<Item.Properties, T> itemFactory, UnaryOperator<Item.Properties> properties) {
-        return ModConstants.PLATFORM.registerItem(id, () -> itemFactory.apply(properties.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, ModConstants.id(id))))));
+        return ModConstants.PLATFORM.registerItem(id, () -> itemFactory.apply(properties.apply(new Item.Properties())));
     }
 }

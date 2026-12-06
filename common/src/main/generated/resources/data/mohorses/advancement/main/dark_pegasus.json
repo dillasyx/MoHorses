@@ -13,6 +13,7 @@
       "translate": "advancements.mohorses.dark_pegasus.description"
     },
     "icon": {
+      "count": 1,
       "id": "mohorses:dark_pegasus_spawn_egg"
     },
     "title": {

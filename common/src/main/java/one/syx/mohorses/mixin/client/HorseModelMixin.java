@@ -1,10 +1,10 @@
 package one.syx.mohorses.mixin.client;
 
-import net.minecraft.client.model.animal.equine.AbstractEquineModel;
+import net.minecraft.client.model.HorseModel;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import one.syx.mohorses.entity.EggNuzzle;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.entity.state.EquineRenderState;
 import net.minecraft.util.Mth;
-import one.syx.mohorses.client.renderer.NuzzlePose;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /// The egg nuzzling (see EggNuzzle), from the old GeckoLib horse animation: the head turns down and round under the
-/// belly at its usual pivot and nudges there, the tail swishes. One second, played three times. On the base model, so
+/// belly at its usual pivot and nudges there, the tail swishes. One second, played three times. On the vanilla horse model, so
 /// the horses of this mod, vanilla horses, their saddles and armor all do it.
-@Mixin(AbstractEquineModel.class)
-public abstract class AbstractEquineModelMixin {
+@Mixin(HorseModel.class)
+public abstract class HorseModelMixin {
     @Unique
     private static final int MOHORSES$RUNS = 3;
     /// The point the head turns round, in model space (y down from 24 pixels above the ground). The GeckoLib pivot was
@@ -35,9 +35,9 @@ public abstract class AbstractEquineModelMixin {
     @Final
     private ModelPart tail;
 
-    @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/EquineRenderState;)V", at = @At("TAIL"))
-    private void mohorses$nuzzle(EquineRenderState state, CallbackInfo ci) {
-        float progress = ((NuzzlePose)state).mohorses$getNuzzle();
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/animal/horse/AbstractHorse;FFFFF)V", at = @At("TAIL"))
+    private void mohorses$nuzzle(AbstractHorse horse, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+        float progress = EggNuzzle.progress(horse, ageInTicks - horse.tickCount);
 
         if (progress < 0.0F)
             return;

@@ -25,6 +25,7 @@
       "translate": "advancements.mohorses.undead.description"
     },
     "icon": {
+      "count": 1,
       "id": "mohorses:essence_of_undead"
     },
     "title": {

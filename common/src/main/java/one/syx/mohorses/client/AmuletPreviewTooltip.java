@@ -4,22 +4,21 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.item.component.CustomData;
 import one.syx.mohorses.entity.MoHorse;
 import one.syx.mohorses.item.AmuletTooltip;
 import one.syx.mohorses.item.HorseAmuletItem;
@@ -44,9 +43,9 @@ public final class AmuletPreviewTooltip implements ClientTooltipComponent {
     private static final int BOX_PADDING = 4;
 
     /// The preview animals, made once per stored animal (a tooltip is rebuilt every frame). Null marks one that failed.
-    private static final Map<TypedEntityData<EntityType<?>>, @Nullable LivingEntity> CACHE = new LinkedHashMap<>(16, 0.75F, true) {
+    private static final Map<CustomData, @Nullable LivingEntity> CACHE = new LinkedHashMap<>(16, 0.75F, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<TypedEntityData<EntityType<?>>, @Nullable LivingEntity> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<CustomData, @Nullable LivingEntity> eldest) {
             return size() > 16;
         }
     };
@@ -63,7 +62,7 @@ public final class AmuletPreviewTooltip implements ClientTooltipComponent {
     public AmuletPreviewTooltip(AmuletTooltip tooltip) {
         this.animal = previewOf(tooltip.data());
 
-        Component kind = tooltip.data().type().getDescription();
+        Component kind = EntityType.by(tooltip.data().copyTag()).map(EntityType::getDescription).orElse(Component.literal("?"));
         Component holds = this.animal != null && this.animal.hasCustomName()
                 ? Component.translatable("item.mohorses.amulet.holds_named", this.animal.getCustomName(), kind)
                 : Component.translatable("item.mohorses.amulet.holds", kind);
@@ -76,15 +75,15 @@ public final class AmuletPreviewTooltip implements ClientTooltipComponent {
     }
 
     /// The owner's current name while they are online, otherwise the name they had when the animal went in
-    private static @Nullable String ownerName(TypedEntityData<EntityType<?>> data) {
-        CompoundTag tag = data.getUnsafe();
+    private static @Nullable String ownerName(CustomData data) {
+        CompoundTag tag = data.copyTag();
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
-        PlayerInfo online = connection == null ? null : tag.read("Owner", UUIDUtil.CODEC).map(connection::getPlayerInfo).orElse(null);
+        PlayerInfo online = connection == null || !tag.hasUUID("Owner") ? null : connection.getPlayerInfo(tag.getUUID("Owner"));
 
         if (online != null)
-            return online.getProfile().name();
+            return online.getProfile().getName();
 
-        return tag.getString(HorseAmuletItem.OWNER_NAME_KEY).orElse(null);
+        return tag.contains(HorseAmuletItem.OWNER_NAME_KEY) ? tag.getString(HorseAmuletItem.OWNER_NAME_KEY) : null;
     }
 
     private int textLines() {
@@ -95,7 +94,7 @@ public final class AmuletPreviewTooltip implements ClientTooltipComponent {
     private boolean showsModel() {
         return this.animal != null && switch (ClientConfig.amuletPreview()) {
             case ALWAYS -> true;
-            case ALT -> Minecraft.getInstance().hasAltDown();
+            case ALT -> Screen.hasAltDown();
             case NEVER -> false;
         };
     }
@@ -106,7 +105,7 @@ public final class AmuletPreviewTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public int getHeight(Font font) {
+    public int getHeight() {
         return textLines() * LINE_HEIGHT + (showsModel() ? BOX_HEIGHT + BOX_PADDING : showsHint() ? LINE_HEIGHT : 0);
     }
 
@@ -125,27 +124,24 @@ public final class AmuletPreviewTooltip implements ClientTooltipComponent {
         return width;
     }
 
-    @Override
-    public boolean showTooltipWithItemInHand() {
-        return true;
-    }
-
     private static Component hint() {
         return Component.translatable("item.mohorses.amulet.preview_hint").withStyle(ChatFormatting.DARK_GRAY);
     }
 
     @Override
-    public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
-        graphics.text(font, this.holds, x, y, 0xFFFFFFFF);
+    public void renderImage(Font font, int x, int y, GuiGraphics graphics) {
+        int width = getWidth(font);
+
+        graphics.drawString(font, this.holds, x, y, 0xFFFFFFFF);
         y += LINE_HEIGHT;
 
         if (this.owner != null) {
-            graphics.text(font, this.owner, x, y, 0xFFFFFFFF);
+            graphics.drawString(font, this.owner, x, y, 0xFFFFFFFF);
             y += LINE_HEIGHT;
         }
 
         if (showsHint())
-            graphics.text(font, hint(), x, y, 0xFFFFFFFF);
+            graphics.drawString(font, hint(), x, y, 0xFFFFFFFF);
 
         if (showsModel() && this.animal != null) {
             int x0 = x + (width - BOX_WIDTH) / 2;
@@ -162,41 +158,36 @@ public final class AmuletPreviewTooltip implements ClientTooltipComponent {
     }
 
     /// Draws the animal turning slowly, seen a little from above, scaled to fit the box
-    private static void drawAnimal(GuiGraphicsExtractor graphics, LivingEntity animal, int x0, int y0, int x1, int y1) {
-        EntityRenderState state = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(animal).createRenderState(animal, 1.0F);
-
-        state.shadowPieces.clear();
-        state.outlineColor = 0;
-        state.nameTag = null;
-
+    private static void drawAnimal(GuiGraphics graphics, LivingEntity animal, int x0, int y0, int x1, int y1) {
         float spin = (Util.getMillis() % 9000L) / 9000.0F * 360.0F;
 
-        if (state instanceof LivingEntityRenderState living) {
-            living.bodyRot = 180.0F + spin;
-            living.yRot = 0.0F;
-            living.xRot = 0.0F;
-            living.boundingBoxWidth = living.boundingBoxWidth / living.scale;
-            living.boundingBoxHeight = living.boundingBoxHeight / living.scale;
-            living.scale = 1.0F;
-        }
+        animal.yBodyRot = 180.0F + spin;
+        animal.yBodyRotO = animal.yBodyRot;
+        animal.setYRot(animal.yBodyRot);
+        animal.yRotO = animal.yBodyRot;
+        animal.yHeadRot = animal.yBodyRot;
+        animal.yHeadRotO = animal.yBodyRot;
+        animal.setXRot(0.0F);
 
         // Heads (raised, with horns or ears) reach well above the bounding box, raised wings even further, and a horse
         // is longer than its box is wide: leave room for all of it, the free space above the back
         boolean winged = animal instanceof MoHorse horse && horse.kind().canFly();
-        float size = winged
-                ? Math.max(state.boundingBoxHeight * 2.3F, state.boundingBoxWidth * 2.0F)
-                : Math.max(state.boundingBoxHeight * 1.8F, state.boundingBoxWidth * 1.9F);
+        float height = animal.getBbHeight();
+        float widthOf = animal.getBbWidth();
+        float size = winged ? Math.max(height * 2.3F, widthOf * 2.0F) : Math.max(height * 1.8F, widthOf * 1.9F);
         float scale = Math.min((y1 - y0) / size, (x1 - x0) / size);
 
         Quaternionf tilt = new Quaternionf().rotateX((float)Math.toRadians(-12.0));
         Quaternionf rotation = new Quaternionf().rotateZ((float)Math.PI).mul(tilt);
-        Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight * (winged ? 0.85F : 0.72F), 0.0F);
+        Vector3f translation = new Vector3f(0.0F, height * (winged ? 0.85F : 0.72F), 0.0F);
 
-        graphics.entity(state, scale, translation, rotation, tilt, x0, y0, x1, y1);
+        graphics.enableScissor(x0, y0, x1, y1);
+        InventoryScreen.renderEntityInInventory(graphics, (x0 + x1) / 2.0F, (y0 + y1) / 2.0F, scale, translation, rotation, tilt, animal);
+        graphics.disableScissor();
     }
 
     /// The preview animal for the stored data, made from it on the client's level and kept for later frames
-    private static @Nullable LivingEntity previewOf(TypedEntityData<EntityType<?>> data) {
+    private static @Nullable LivingEntity previewOf(CustomData data) {
         ClientLevel level = Minecraft.getInstance().level;
 
         if (level == null)
@@ -213,10 +204,11 @@ public final class AmuletPreviewTooltip implements ClientTooltipComponent {
         LivingEntity animal = null;
 
         try {
-            Entity entity = data.type().create(level, EntitySpawnReason.LOAD);
+            CompoundTag tag = data.copyTag();
+            Entity entity = EntityType.by(tag).map(type -> type.create(level)).orElse(null);
 
             if (entity instanceof LivingEntity living) {
-                data.loadInto(living);
+                living.load(tag);
                 // Never added to the level, so it gets no id there; the renderers still ask for one
                 living.setId(nextPreviewId--);
                 animal = living;
@@ -224,7 +216,7 @@ public final class AmuletPreviewTooltip implements ClientTooltipComponent {
         }
         catch (Throwable e) {
             // An animal of another mod that can't be made outside the world: no preview for it
-            LOGGER.debug("No amulet preview for {}", data.type(), e);
+            LOGGER.debug("No amulet preview for {}", data, e);
         }
 
         CACHE.put(data, animal);

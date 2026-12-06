@@ -2,8 +2,8 @@ package one.syx.mohorses.entity;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import one.syx.mohorses.registry.EntityRegistry;
 import one.syx.mohorses.registry.SoundRegistry;
 import org.jetbrains.annotations.Nullable;
@@ -24,12 +24,12 @@ public final class GhostHorses {
         if (ghostKind == null)
             return;
 
-        MoHorse ghost = EntityRegistry.horse(ghostKind).get().create(level, EntitySpawnReason.TRIGGERED);
+        MoHorse ghost = EntityRegistry.horse(ghostKind).get().create(level);
 
         if (ghost == null)
             return;
 
-        ghost.snapTo(horse.getX(), horse.getY(), horse.getZ(), horse.getYRot(), 0.0F);
+        ghost.moveTo(horse.getX(), horse.getY(), horse.getZ(), horse.getYRot(), 0.0F);
         ghost.setYHeadRot(horse.getYHeadRot());
 
         // The ghost is still the same horse: same owner, name and stats

@@ -4,7 +4,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import one.syx.mohorses.ModConstants;
@@ -18,5 +20,7 @@ public final class NeoForgeClient {
         modBus.addListener(RegisterParticleProvidersEvent.class, event -> ClientRegistration.registerParticles((type, provider) -> event.registerSpriteSet(type, provider::apply)));
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> ClientRegistration.registerRenderers(event::registerEntityRenderer));
         modBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class, event -> event.register(AmuletTooltip.class, AmuletPreviewTooltip::new));
+        modBus.addListener(RegisterColorHandlersEvent.Item.class, event -> ClientRegistration.registerItemColors((color, item) -> event.register(color, item)));
+        modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(ClientRegistration::registerItemProperties));
     }
 }

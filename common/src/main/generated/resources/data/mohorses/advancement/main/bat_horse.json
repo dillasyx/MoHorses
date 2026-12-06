@@ -13,6 +13,7 @@
       "translate": "advancements.mohorses.bat_horse.description"
     },
     "icon": {
+      "count": 1,
       "id": "mohorses:bat_horse_spawn_egg"
     },
     "title": {

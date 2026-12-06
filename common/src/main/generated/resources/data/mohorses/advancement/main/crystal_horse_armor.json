@@ -17,6 +17,7 @@
       "translate": "advancements.mohorses.crystal_horse_armor.description"
     },
     "icon": {
+      "count": 1,
       "id": "mohorses:crystal_horse_armor"
     },
     "title": {

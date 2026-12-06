@@ -1,14 +1,12 @@
 package one.syx.mohorses.client.renderer;
 
-import com.geckolib.model.DefaultedEntityGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
-import com.geckolib.renderer.base.GeoRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import one.syx.mohorses.ModConstants;
 import one.syx.mohorses.entity.MaggotEntity;
+import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-public class MaggotRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<MaggotEntity, R> {
+public class MaggotRenderer extends GeoEntityRenderer<MaggotEntity> {
     public MaggotRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(ModConstants.id("maggot")));
 

@@ -1,7 +1,7 @@
 package one.syx.mohorses.registry;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.JukeboxSong;
@@ -48,7 +48,7 @@ public final class SoundRegistry {
     public static final Supplier<SoundEvent> MAGGOT_DEATH = registerSound("entity.maggot.death");
 
     // MUSIC DISC
-    public static final Identifier SHUFFLING_ID = ModConstants.id("shuffling");
+    public static final ResourceLocation SHUFFLING_ID = ModConstants.id("shuffling");
     public static final Supplier<SoundEvent> SHUFFLING = registerSound("shuffling");
     public static final ResourceKey<JukeboxSong> SHUFFLING_SONG_KEY = ResourceKey.create(Registries.JUKEBOX_SONG, ModConstants.id("shuffling"));
 

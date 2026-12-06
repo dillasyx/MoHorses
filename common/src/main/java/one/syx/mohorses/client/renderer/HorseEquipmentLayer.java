@@ -1,77 +1,98 @@
 package one.syx.mohorses.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.model.HorseModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.EquipmentAssetManager;
-import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.ARGB;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.AnimalArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
-import net.minecraft.world.item.equipment.Equippable;
+import one.syx.mohorses.client.model.MoHorseModel;
+import one.syx.mohorses.entity.HorseKind;
+import one.syx.mohorses.entity.MoHorse;
 
-import java.util.function.Function;
+import java.util.List;
 
-/// Saddle or horse armor. On most horses this is just the vanilla equipment layer; on a ghost the equipment is as
-/// see-through as the ghost itself (vanilla only draws equipment opaque).
-public class HorseEquipmentLayer extends RenderLayer<MoHorseRenderState, EntityModel<? super MoHorseRenderState>> {
-    private final SimpleEquipmentLayer<MoHorseRenderState, EntityModel<? super MoHorseRenderState>, ? extends EntityModel<? super MoHorseRenderState>> vanilla;
-    private final EquipmentAssetManager equipmentAssets;
-    private final EquipmentClientInfo.LayerType layerType;
-    private final Function<MoHorseRenderState, ItemStack> itemGetter;
-    private final EntityModel<? super MoHorseRenderState> model;
+/// Saddle or horse armor, drawn on a copy of the vanilla horse mesh that is posed like the horse. On a ghost the
+/// equipment is as see-through as the ghost itself.
+///
+/// The saddle comes from the vanilla horse and donkey textures: in this version saddle, bridle and reins are part of
+/// the horse mesh and painted on the horse's own texture, which the horses of this mod don't have.
+public class HorseEquipmentLayer extends RenderLayer<MoHorse, MoHorseModel> {
+    private static final ResourceLocation HORSE_SADDLE = ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_brown.png");
+    private static final ResourceLocation DONKEY_SADDLE = ResourceLocation.withDefaultNamespace("textures/entity/horse/donkey.png");
 
-    public HorseEquipmentLayer(RenderLayerParent<MoHorseRenderState, EntityModel<? super MoHorseRenderState>> renderer,
-                               EquipmentLayerRenderer equipmentRenderer, EquipmentAssetManager equipmentAssets,
-                               EquipmentClientInfo.LayerType layerType, Function<MoHorseRenderState, ItemStack> itemGetter,
-                               EntityModel<? super MoHorseRenderState> model, int order) {
+    private final MoHorseRenderer renderer;
+    private final boolean saddle;
+    private final HorseModel<MoHorse> model;
+    private final ModelPart root;
+    private final List<ModelPart> saddleParts;
+
+    private HorseEquipmentLayer(MoHorseRenderer renderer, ModelPart root, boolean saddle) {
         super(renderer);
-        this.vanilla = new SimpleEquipmentLayer<>(renderer, equipmentRenderer, layerType, itemGetter, model, null, order);
-        this.equipmentAssets = equipmentAssets;
-        this.layerType = layerType;
-        this.itemGetter = itemGetter;
-        this.model = model;
+        this.renderer = renderer;
+        this.saddle = saddle;
+        this.model = new HorseModel<>(root);
+        this.root = root;
+        this.saddleParts = MoHorseModel.saddleParts(root);
+    }
+
+    public static HorseEquipmentLayer armor(MoHorseRenderer renderer, EntityRendererProvider.Context context) {
+        return new HorseEquipmentLayer(renderer, context.bakeLayer(ModelLayers.HORSE_ARMOR), false);
+    }
+
+    public static HorseEquipmentLayer saddle(MoHorseRenderer renderer, EntityRendererProvider.Context context) {
+        return new HorseEquipmentLayer(renderer, context.bakeLayer(ModelLayers.HORSE), true);
     }
 
     @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, MoHorseRenderState state, float yRot, float xRot) {
-        if (!state.displayedKind.isGhost()) {
-            this.vanilla.submit(poseStack, submitNodeCollector, lightCoords, state, yRot, xRot);
+    public void render(PoseStack poseStack, MultiBufferSource buffers, int light, MoHorse horse, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+        MoHorseRenderState state = this.renderer.state;
 
-            return;
-        }
-
-        ItemStack stack = this.itemGetter.apply(state);
-        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-
-        if (state.isBaby || equippable == null || equippable.assetId().isEmpty())
+        if (state.isInvisible || state.isBaby)
             return;
 
-        int dyeColor = DyedItemColor.getOrDefault(stack, 0);
+        ResourceLocation texture;
+        int color = -1;
 
-        for (EquipmentClientInfo.Layer layer : this.equipmentAssets.get(equippable.assetId().get()).getLayers(this.layerType)) {
-            int color = colorFor(layer, dyeColor);
+        if (this.saddle) {
+            if (!horse.isSaddled())
+                return;
 
-            if (color == 0)
-                continue;
-
-            submitNodeCollector.submitModel(this.model, state, poseStack,
-                    RenderTypes.entityTranslucent(layer.getTextureLocation(this.layerType)), lightCoords, OverlayTexture.NO_OVERLAY,
-                    ARGB.multiplyAlpha(color, state.ghostOpacity), null, state.outlineColor);
+            texture = state.displayedKind.shape() == HorseKind.Shape.DONKEY ? DONKEY_SADDLE : HORSE_SADDLE;
         }
-    }
+        else {
+            ItemStack armor = horse.getBodyArmorItem();
 
-    /// The same colour vanilla gives an equipment layer: the dye for dyeable layers (or their undyed colour), white otherwise
-    private static int colorFor(EquipmentClientInfo.Layer layer, int dyeColor) {
-        return layer.dyeable()
-                .map(dyeable -> dyeColor != 0 ? dyeColor : dyeable.colorWhenUndyed().map(ARGB::opaque).orElse(0))
-                .orElse(-1);
+            if (!(armor.getItem() instanceof AnimalArmorItem armorItem) || armorItem.getBodyType() != AnimalArmorItem.BodyType.EQUESTRIAN)
+                return;
+
+            texture = armorItem.getTexture();
+
+            if (armor.is(ItemTags.DYEABLE))
+                color = Colors.opaque(DyedItemColor.getOrDefault(armor, -6265536));
+        }
+
+        getParentModel().copyPropertiesTo(this.model);
+        this.model.prepareMobModel(horse, limbSwing, limbSwingAmount, partialTick);
+        this.model.setupAnim(horse, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        MoHorseModel.applyPoses(state, this.root.getChild("head_parts"), this.root.getChild("left_front_leg"), this.root.getChild("right_front_leg"),
+                this.root.getChild("left_hind_leg"), this.root.getChild("right_hind_leg"), this.root.getChild("left_front_baby_leg"),
+                this.root.getChild("right_front_baby_leg"), this.root.getChild("left_hind_baby_leg"), this.root.getChild("right_hind_baby_leg"));
+
+        // The saddle: only its own cubes, not the horse they hang on
+        this.root.getAllParts().forEach(part -> part.skipDraw = this.saddle && !this.saddleParts.contains(part));
+
+        boolean ghost = state.displayedKind.isGhost();
+        RenderType type = ghost ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture);
+
+        this.model.renderToBuffer(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY, ghost ? Colors.multiplyAlpha(color, state.ghostOpacity) : color);
     }
 }

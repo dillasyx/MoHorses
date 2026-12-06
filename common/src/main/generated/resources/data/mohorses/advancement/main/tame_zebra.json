@@ -3,13 +3,15 @@
   "criteria": {
     "zebra": {
       "conditions": {
-        "entity": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:entity_type": "mohorses:zebra"
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mohorses:zebra"
+            }
           }
-        }
+        ]
       },
       "trigger": "minecraft:tame_animal"
     }
@@ -19,6 +21,7 @@
       "translate": "advancements.mohorses.tame_zebra.description"
     },
     "icon": {
+      "count": 1,
       "id": "mohorses:zebra_spawn_egg"
     },
     "title": {

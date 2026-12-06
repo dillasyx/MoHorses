@@ -1,7 +1,10 @@
-classTweaker v1 official
+classTweaker v1 named
 
 # Creative tab contents
 accessible class net/minecraft/world/item/CreativeModeTab$Output
 
 # Spawn rules for naturally spawning horses
 accessible method net/minecraft/world/entity/SpawnPlacements register (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/SpawnPlacementType;Lnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/entity/SpawnPlacements$SpawnPredicate;)V
+
+# Item model predicates (the full amulets)
+accessible method net/minecraft/client/renderer/item/ItemProperties register (Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/renderer/item/ClampedItemPropertyFunction;)V

@@ -3,7 +3,7 @@ package one.syx.mohorses.datagen;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 
-/// Generates the mod's recipes, item models and tags into common/src/main/generated/resources (shared by all loaders).
+/// Generates the mod's recipes, advancements and tags into common/src/main/generated/resources (shared by all loaders).
 ///
 ///     ./gradlew :fabric:runDatagen
 ///
@@ -14,7 +14,6 @@ public class MoHorsesDataGenerator implements DataGeneratorEntrypoint {
     public void onInitializeDataGenerator(FabricDataGenerator generator) {
         FabricDataGenerator.Pack pack = generator.createPack();
 
-        pack.addProvider(MoHorsesModelProvider::new);
         pack.addProvider(MoHorsesRecipeProvider::new);
         pack.addProvider(MoHorsesTagProviders.Items::new);
         pack.addProvider(MoHorsesTagProviders.EntityTypes::new);

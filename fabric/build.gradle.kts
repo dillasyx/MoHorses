@@ -15,12 +15,13 @@ val modDisplayName  = project.property("modDisplayName") as String
 
 dependencies {
     minecraft(libs.minecraft)
-    implementation(libs.fabric)
-    implementation(libs.fabric.api)
+    mappings(loom.officialMojangMappings())
+    modImplementation(libs.fabric)
+    modImplementation(libs.fabric.api)
     compileOnly(project(":common"))
 
     // Mod Dependencies below
-    implementation(libs.geckolib.fabric)
+    modImplementation(libs.geckolib.fabric)
 }
 
 // Data generation (recipes, item models, tags) into the common resources, shared by all loaders: ./gradlew :fabric:runDatagen
@@ -65,7 +66,7 @@ tasks.withType<ProcessResources>().configureEach {
 // The finished jar of every loader also goes to build/libs in the project root, all in one place (the sources and
 // other jars stay in this project's build/libs). A clean of the loader projects leaves that folder alone.
 val collectJar = tasks.register<Copy>("collectJar") {
-    from(tasks.jar)
+    from(tasks.remapJar)
     into(rootProject.layout.buildDirectory.dir("libs"))
 }
 
@@ -77,7 +78,7 @@ tasks.named("build") {
 // Must have your Modrinth API Key as an environment variable under 'MODRINTH_TOKEN'
 modrinth {
     token = System.getenv("MODRINTH_TOKEN") ?: "Invalid/No API Token Found"
-    uploadFile.set(tasks.jar)
+    uploadFile.set(tasks.remapJar)
     projectId.set(project.property("modrinthProjectId") as String)
     versionName = "Fabric ${libs.versions.minecraft.asProvider().get()}"
     versionType = "release"
@@ -102,7 +103,7 @@ tasks.register<TaskPublishCurseForge>("publishToCurseForge") {
     group = "publishing"
     apiToken = System.getenv("CURSEFORGE_TOKEN") ?: "Invalid/No API Token Found"
 
-    val mainFile = upload(project.property("curseforgeProjectId") as String, tasks.jar)
+    val mainFile = upload(project.property("curseforgeProjectId") as String, tasks.remapJar)
     mainFile.displayName = "$modDisplayName Fabric ${libs.versions.minecraft.asProvider().get()} ${project.version}"
     mainFile.releaseType = "release"
     mainFile.addModLoader("Fabric")

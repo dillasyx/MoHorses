@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "A": "minecraft:netherite_horse_armor",
-    "D": "minecraft:diamond",
-    "G": "minecraft:glass"
+    "A": {
+      "item": "minecraft:diamond_horse_armor"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
   },
   "pattern": [
     "  D",
@@ -12,6 +18,7 @@
     "DGD"
   ],
   "result": {
+    "count": 1,
     "id": "mohorses:crystal_horse_armor"
   }
 }

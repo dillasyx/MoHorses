@@ -256,7 +256,7 @@
   "book.mohorses.guide.entry.whip.name": "Frusta",
   "book.mohorses.guide.entry.whip.description": "Per unicorni che caricano",
   "book.mohorses.guide.crystal_armor.title": "Cristallo",
-  "book.mohorses.guide.crystal_armor.text": "Cavalli pipistrello, unicorni, pegasi, pegasi oscuri, cavalli fatati e fantasmi portano **solo** l'armatura di cristallo. Protegge come quella di netherite e si crea con essa.\n\nZebre, zebrasini, incubi e gli unicorni e pegasi non morti non portano armatura.",
+  "book.mohorses.guide.crystal_armor.text": "Cavalli pipistrello, unicorni, pegasi, pegasi oscuri, cavalli fatati e fantasmi portano **solo** l'armatura di cristallo. Protegge come la netherite e si crea con un’armatura di diamante per cavallo.\n\nZebre, zebrasini, incubi e gli unicorni e pegasi non morti non portano armatura.",
   "book.mohorses.guide.entry.crystal_armor.name": "Armatura di cristallo",
   "book.mohorses.guide.entry.crystal_armor.description": "Per i cavalli magici",
   "book.mohorses.guide.shuffling.title": "Balla!",

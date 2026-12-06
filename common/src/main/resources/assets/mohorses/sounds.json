@@ -2,23 +2,23 @@
   "feeding_sugar_lump": {
     "sounds": [
       {
-        "name": "minecraft:mob/horse/eat1",
+        "name": "minecraft:entity/horse/eat1",
         "pitch": 1.35
       },
       {
-        "name": "minecraft:mob/horse/eat2",
+        "name": "minecraft:entity/horse/eat2",
         "pitch": 1.35
       },
       {
-        "name": "minecraft:mob/horse/eat3",
+        "name": "minecraft:entity/horse/eat3",
         "pitch": 1.35
       },
       {
-        "name": "minecraft:mob/horse/eat4",
+        "name": "minecraft:entity/horse/eat4",
         "pitch": 1.35
       },
       {
-        "name": "minecraft:mob/horse/eat5",
+        "name": "minecraft:entity/horse/eat5",
         "pitch": 1.35
       }
     ]
@@ -63,7 +63,7 @@
     "subtitle": "subtitles.mohorses.item.whip.crack",
     "sounds": [
       {
-        "name": "minecraft:entity/leashknot/break",
+        "name": "minecraft:entity/leashknot/break1",
         "pitch": 1.7
       },
       {

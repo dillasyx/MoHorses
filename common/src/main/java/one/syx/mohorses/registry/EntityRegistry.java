@@ -8,7 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.monster.Monster;
 import one.syx.mohorses.ModConstants;
 import one.syx.mohorses.entity.HorseKind;
@@ -34,7 +34,7 @@ public final class EntityRegistry {
             .passengerAttachments(1.44375F)
             .clientTrackingRange(10)
             .fireImmune()
-            .notInPeaceful());
+            );
 
     /// Rare unicorns in the wild. They use the unicorn look, but can't be tamed, and fight back when attacked.
     public static final Supplier<EntityType<WildUnicorn>> WILD_UNICORN = register("wild_unicorn", () -> EntityType.Builder.of(WildUnicorn::new, MobCategory.CREATURE)
@@ -90,6 +90,6 @@ public final class EntityRegistry {
     }
 
     private static <T extends Entity> Supplier<EntityType<T>> register(String id, Supplier<EntityType.Builder<T>> builder) {
-        return ModConstants.PLATFORM.registerEntity(id, () -> builder.get().build(ResourceKey.create(Registries.ENTITY_TYPE, ModConstants.id(id))));
+        return ModConstants.PLATFORM.registerEntity(id, () -> builder.get().build(ModConstants.id(id).toString()));
     }
 }

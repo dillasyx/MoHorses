@@ -1,8 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "key": {
-    "D": "minecraft:diamond",
-    "G": "minecraft:gold_nugget"
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    }
   },
   "pattern": [
     "G G",
@@ -10,6 +15,7 @@
     "G G"
   ],
   "result": {
+    "count": 1,
     "id": "mohorses:pet_amulet"
   }
 }

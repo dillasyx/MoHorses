@@ -3,22 +3,23 @@ package one.syx.mohorses.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 
 /// A feather a Pegasus loses: it rocks down to the ground from side to side, lies there for a moment and fades
-public class FeatherParticle extends SingleQuadParticle {
+public class FeatherParticle extends TextureSheetParticle {
     private final double swayX;
     private final double swayZ;
     private final float swing;
     private final float lean;
 
     protected FeatherParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, TextureAtlasSprite sprite) {
-        super(level, x, y, z, sprite);
+        super(level, x, y, z);
+        setSprite(sprite);
 
         this.gravity = 0.06F;
         this.friction = 0.9F;
@@ -60,8 +61,8 @@ public class FeatherParticle extends SingleQuadParticle {
     }
 
     @Override
-    protected SingleQuadParticle.Layer getLayer() {
-        return SingleQuadParticle.Layer.TRANSLUCENT;
+    public ParticleRenderType getRenderType() {
+        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {
@@ -72,8 +73,8 @@ public class FeatherParticle extends SingleQuadParticle {
         }
 
         @Override
-        public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z, double xAux, double yAux, double zAux, RandomSource random) {
-            return new FeatherParticle(level, x, y, z, xAux, yAux, zAux, this.sprites.get(random));
+        public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z, double xAux, double yAux, double zAux) {
+            return new FeatherParticle(level, x, y, z, xAux, yAux, zAux, this.sprites.get(level.random));
         }
     }
 }

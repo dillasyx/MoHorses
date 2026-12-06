@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mohorses:item/fairy_amulet"
+  },
+  "overrides": [
+    { "predicate": { "mohorses:full": 1 }, "model": "mohorses:item/fairy_amulet_full" }
+  ]
+}

@@ -1,12 +1,13 @@
 package one.syx.mohorses.entity;
 
+import net.minecraft.world.item.Items;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.camel.Camel;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
-import net.minecraft.world.entity.animal.equine.Llama;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -34,7 +35,7 @@ public final class EggNuzzle {
 
     /// Feeding an egg: uses it up and starts the nuzzling. Returns whether the egg was taken.
     public static boolean feed(AbstractHorse horse, Player player, ItemStack stack) {
-        if (!stack.is(ItemTags.EGGS) || !canNuzzle(horse) || horse.isVehicle())
+        if (!stack.is(Items.EGG) || !canNuzzle(horse) || horse.isVehicle())
             return false;
 
         if (horse.level() instanceof ServerLevel level) {
@@ -55,7 +56,7 @@ public final class EggNuzzle {
     /// Stops grazing and rearing (they would turn the head elsewhere) and tells the clients to play it
     private static void start(AbstractHorse horse, ServerLevel level) {
         horse.setEating(false);
-        horse.clearStanding();
+        horse.setStanding(false);
         level.broadcastEntityEvent(horse, EVENT);
     }
 

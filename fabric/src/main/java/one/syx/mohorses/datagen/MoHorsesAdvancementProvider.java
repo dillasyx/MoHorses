@@ -1,27 +1,26 @@
 package one.syx.mohorses.datagen;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.predicates.NbtPredicate;
-import net.minecraft.advancements.predicates.entity.EntityPredicate;
-import net.minecraft.advancements.triggers.BredAnimalsTrigger;
-import net.minecraft.advancements.triggers.Criterion;
-import net.minecraft.advancements.triggers.InventoryChangeTrigger;
-import net.minecraft.advancements.triggers.KilledTrigger;
-import net.minecraft.advancements.triggers.TameAnimalTrigger;
+import net.minecraft.advancements.critereon.NbtPredicate;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.BredAnimalsTrigger;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.KilledTrigger;
+import net.minecraft.advancements.critereon.TameAnimalTrigger;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import one.syx.mohorses.ModConstants;
@@ -43,7 +42,7 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
     private HolderGetter<EntityType<?>> entityTypes;
     private Consumer<AdvancementHolder> output;
 
-    public MoHorsesAdvancementProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+    public MoHorsesAdvancementProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
     }
 
@@ -53,12 +52,12 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
         this.output = output;
 
         AdvancementHolder root = Advancement.Builder.advancement()
-                .rootDisplay(ItemRegistry.SUGAR_LUMP.get(), title("root"), description("root"),
-                        Identifier.withDefaultNamespace("gui/advancements/backgrounds/husbandry"), AdvancementType.TASK, false, false, false)
+                .display(ItemRegistry.SUGAR_LUMP.get(), title("root"), description("root"),
+                        ResourceLocation.withDefaultNamespace("gui/advancements/backgrounds/husbandry"), AdvancementType.TASK, false, false, false)
                 .requirements(AdvancementRequirements.Strategy.OR)
-                .addCriterion("horse", tamed(EntityTypes.HORSE))
-                .addCriterion("donkey", tamed(EntityTypes.DONKEY))
-                .addCriterion("mule", tamed(EntityTypes.MULE))
+                .addCriterion("horse", tamed(EntityType.HORSE))
+                .addCriterion("donkey", tamed(EntityType.DONKEY))
+                .addCriterion("mule", tamed(EntityType.MULE))
                 .addCriterion("zebra", tamed(zebra()))
                 .build(id("root"));
         output.accept(root);
@@ -67,9 +66,9 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
         AdvancementHolder zebra = save("tame_zebra", root, egg(HorseKind.ZEBRA), AdvancementType.TASK, builder -> builder
                 .addCriterion("zebra", tamed(zebra())));
         AdvancementHolder zorse = save("breed_zorse", zebra, egg(HorseKind.ZORSE), AdvancementType.TASK, builder -> builder
-                .addCriterion("zorse", bred(EntityPredicate.Builder.entity().of(this.entityTypes, kind(HorseKind.ZORSE)))));
+                .addCriterion("zorse", bred(EntityPredicate.Builder.entity().of(kind(HorseKind.ZORSE)))));
         save("breed_zonkey", zebra, egg(HorseKind.ZONKEY), AdvancementType.TASK, builder -> builder
-                .addCriterion("zonkey", bred(EntityPredicate.Builder.entity().of(this.entityTypes, kind(HorseKind.ZONKEY)))));
+                .addCriterion("zonkey", bred(EntityPredicate.Builder.entity().of(kind(HorseKind.ZONKEY)))));
 
         AdvancementHolder nightmare = save("nightmare", zorse, egg(HorseKind.NIGHTMARE), AdvancementType.TASK, builder -> builder
                 .addCriterion("nightmare", owned(HorseKind.NIGHTMARE)));
@@ -83,12 +82,12 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
                 .addCriterion("dark_pegasus", owned(HorseKind.DARK_PEGASUS)));
 
         AdvancementHolder fairy = save("fairy_horse", unicorn, egg(HorseKind.FAIRY_HORSE), AdvancementType.GOAL, builder -> builder
-                .addCriterion("fairy_horse", bred(EntityPredicate.Builder.entity().of(this.entityTypes, kind(HorseKind.FAIRY_HORSE)))));
+                .addCriterion("fairy_horse", bred(EntityPredicate.Builder.entity().of(kind(HorseKind.FAIRY_HORSE)))));
         CompoundTag black = new CompoundTag();
         black.putString("FairyColor", "black");
-        save("black_fairy_horse", fairy, Items.DYE.black(), AdvancementType.GOAL, builder -> builder
-                .addCriterion("black_fairy_horse", bred(EntityPredicate.Builder.entity().of(this.entityTypes, kind(HorseKind.FAIRY_HORSE)).nbt(new NbtPredicate(black)))));
-        save("dye_fairy_horse", fairy, Items.DYE.pink(), AdvancementType.TASK, builder -> builder
+        save("black_fairy_horse", fairy, Items.BLACK_DYE, AdvancementType.GOAL, builder -> builder
+                .addCriterion("black_fairy_horse", bred(EntityPredicate.Builder.entity().of(kind(HorseKind.FAIRY_HORSE)).nbt(new NbtPredicate(black)))));
+        save("dye_fairy_horse", fairy, Items.PINK_DYE, AdvancementType.TASK, builder -> builder
                 .addCriterion("dyed", HorseEventTrigger.TriggerInstance.of(HorseEvents.FAIRY_DYED)));
         save("unicorn_charge", unicorn, ItemRegistry.WHIP.get(), AdvancementType.TASK, builder -> builder
                 .addCriterion("charge", HorseEventTrigger.TriggerInstance.of(HorseEvents.UNICORN_CHARGE)));
@@ -120,10 +119,9 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
                 .addCriterion("heart_of_darkness", InventoryChangeTrigger.TriggerInstance.hasItems(ItemRegistry.HEART_OF_DARKNESS.get()))
                 .addCriterion("heart_of_fire", InventoryChangeTrigger.TriggerInstance.hasItems(ItemRegistry.HEART_OF_FIRE.get()))
                 .addCriterion("heart_of_undead", InventoryChangeTrigger.TriggerInstance.hasItems(ItemRegistry.HEART_OF_UNDEAD.get())));
-        save("brute_rider", root, Items.GOLDEN_SPEAR, AdvancementType.GOAL, builder -> builder
-                .addCriterion("brute", KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity()
-                        .of(this.entityTypes, EntityTypes.PIGLIN_BRUTE)
-                        .vehicle(EntityPredicate.Builder.entity().of(this.entityTypes, EntityRegistry.WILD_NIGHTMARE.get())))));
+        save("brute_rider", root, Items.GOLDEN_AXE, AdvancementType.GOAL, builder -> builder
+                .addCriterion("brute", KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(EntityType.PIGLIN_BRUTE)
+                        .vehicle(EntityPredicate.Builder.entity().of(EntityRegistry.WILD_NIGHTMARE.get())))));
         save("shuffle", zebra, ItemRegistry.SHUFFLING_MUSIC_DISC.get(), AdvancementType.TASK, builder -> builder
                 .addCriterion("shuffle", HorseEventTrigger.TriggerInstance.of(HorseEvents.SHUFFLE)));
 
@@ -139,7 +137,7 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
     private AdvancementHolder save(String name, AdvancementHolder parent, Item icon, AdvancementType type, Consumer<Advancement.Builder> criteria) {
         Advancement.Builder builder = Advancement.Builder.advancement()
                 .parent(parent)
-                .display(icon, title(name), description(name), type, true, true, false);
+                .display(icon, title(name), description(name), null, type, true, true, false);
 
         criteria.accept(builder);
 
@@ -150,7 +148,7 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
         return holder;
     }
 
-    private static Identifier id(String name) {
+    private static ResourceLocation id(String name) {
         return ModConstants.id("main/" + name);
     }
 
@@ -175,7 +173,7 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
     }
 
     private Criterion<TameAnimalTrigger.TriggerInstance> tamed(EntityType<?> type) {
-        return TameAnimalTrigger.TriggerInstance.tamedAnimal(EntityPredicate.Builder.entity().of(this.entityTypes, type));
+        return TameAnimalTrigger.TriggerInstance.tamedAnimal(EntityPredicate.Builder.entity().of(type));
     }
 
     private static Criterion<BredAnimalsTrigger.TriggerInstance> bred(EntityPredicate.Builder child) {

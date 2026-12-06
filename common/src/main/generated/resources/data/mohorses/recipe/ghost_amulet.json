@@ -1,9 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "key": {
-    "B": "minecraft:bone",
-    "G": "minecraft:gold_nugget",
-    "T": "minecraft:ghast_tear"
+    "B": {
+      "item": "minecraft:bone"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    },
+    "T": {
+      "item": "minecraft:ghast_tear"
+    }
   },
   "pattern": [
     "BGB",
@@ -11,6 +18,7 @@
     "BGB"
   ],
   "result": {
+    "count": 1,
     "id": "mohorses:ghost_amulet"
   }
 }

@@ -1,20 +1,21 @@
 package one.syx.mohorses.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import one.syx.mohorses.mixin.client.RenderTypesAccessor;
+import one.syx.mohorses.client.model.MoHorseModel;
+import one.syx.mohorses.entity.MoHorse;
 
 /// The parts of the magical horses that shine in the dark, like a spider's eyes: the unicorn's horn and gold, the Fairy
 /// Horse's horn and wings in their colour, the embers of the Nightmare, and the red eyes of the
 /// Dark Pegasus. Ghosts shimmer faintly, only where it is dark. All of it is drawn from a `_glow` texture next to the
 /// normal one. Nothing around them gets lighter.
-public class HorseGlowLayer extends RenderLayer<MoHorseRenderState, EntityModel<? super MoHorseRenderState>> {
+public class HorseGlowLayer extends RenderLayer<MoHorse, MoHorseModel> {
     private final MoHorseRenderer renderer;
 
     public HorseGlowLayer(MoHorseRenderer renderer) {
@@ -23,7 +24,9 @@ public class HorseGlowLayer extends RenderLayer<MoHorseRenderState, EntityModel<
     }
 
     @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, MoHorseRenderState state, float yRot, float xRot) {
+    public void render(PoseStack poseStack, MultiBufferSource buffers, int light, MoHorse horse, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+        MoHorseRenderState state = this.renderer.state;
+
         if (state.isInvisible || state.showsZombieHorse)
             return;
 
@@ -32,9 +35,9 @@ public class HorseGlowLayer extends RenderLayer<MoHorseRenderState, EntityModel<
         if (strength <= 0.0F)
             return;
 
-        submitNodeCollector.order(1).submitModel(getParentModel(), state, poseStack,
-                RenderTypesAccessor.mohorses$eyes().apply(this.renderer.getTextureLocation(state).withPath(path -> path.replace(".png", "_glow.png"))),
-                LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ARGB.white(Math.min(strength, 1.0F)), null, state.outlineColor);
+        ResourceLocation texture = MoHorseRenderer.textureOf(state).withPath(path -> path.replace(".png", "_glow.png"));
+
+        getParentModel().renderToBuffer(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, Colors.white(Math.min(strength, 1.0F)));
     }
 
     /// How bright it shines right now, from 0 (not at all) to 1

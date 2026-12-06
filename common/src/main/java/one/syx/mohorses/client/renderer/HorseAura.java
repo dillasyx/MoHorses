@@ -1,35 +1,38 @@
 package one.syx.mohorses.client.renderer;
 
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import one.syx.mohorses.entity.MoHorse;
 import one.syx.mohorses.ModConstants;
-import one.syx.mohorses.mixin.client.RenderTypesAccessor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /// The soft shine around the magical horses in the dark. It looks like light, but nothing around gets lighter: it is made
-/// of colour gradients, drawn like a spider's eyes (so they hide nothing behind them).
+/// of colour gradients, drawn see-through and without depth (so they hide nothing behind them).
 ///
 /// It is a ball of light around the horse, and on the ground some light on the floor as well.
 public final class HorseAura {
-    private static final Identifier WHITE = ModConstants.id("textures/misc/white.png");
+    private static final ResourceLocation WHITE = ModConstants.id("textures/misc/white.png");
     private static final int SEGMENTS = 40;
     private static final int RINGS = 12;
 
     /// Colour (rgb), strength at its centre from 0 to 1, and how far it reaches, in blocks
     private record Look(int color, float strength, float radius) {}
 
-    public static void submit(MoHorseRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+    public static void render(MoHorseRenderState state, PoseStack poseStack, MultiBufferSource buffers) {
+        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vec3 cameraPos = camera.getPosition();
+
         if (state.isInvisible || state.showsZombieHorse || state.darkness <= 0.0F)
             return;
 
@@ -44,7 +47,7 @@ public final class HorseAura {
         float hover = state.floating ? MoHorse.GHOST_HOVER * state.scale : 0.0F;
 
         // Close to the camera (or around its rider) it would only be a haze
-        Vec3 away = new Vec3(state.x, state.y + height, state.z).subtract(camera.pos);
+        Vec3 away = new Vec3(state.x, state.y + height, state.z).subtract(cameraPos);
         float distance = (float)away.length();
         float nearness = Mth.clamp((distance - 1.8F) / 2.2F, 0.0F, 1.0F);
         float strength = look.strength() * state.darkness * nearness;
@@ -56,13 +59,13 @@ public final class HorseAura {
         int color = look.color();
 
         // Where the camera and the ground are, seen from the horse
-        Vector3f eye = new Vector3f((float)(camera.pos.x - state.x), (float)(camera.pos.y - state.y) - hover, (float)(camera.pos.z - state.z));
+        Vector3f eye = new Vector3f((float)(cameraPos.x - state.x), (float)(cameraPos.y - state.y) - hover, (float)(cameraPos.z - state.z));
         float altitude = (float)Math.max(0.0, state.y - state.groundY);
         float ground = 0.04F - hover - altitude;
         Ball ball = new Ball(color, strength, radius * 0.85F, new Vector3f(0.0F, height, 0.0F), eye, ground, 1.8F * size,
-                camera.orientation.transform(new Vector3f(1.0F, 0.0F, 0.0F)), camera.orientation.transform(new Vector3f(0.0F, 1.0F, 0.0F)));
+                camera.rotation().transform(new Vector3f(1.0F, 0.0F, 0.0F)), camera.rotation().transform(new Vector3f(0.0F, 1.0F, 0.0F)));
 
-        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypesAccessor.mohorses$eyes().apply(WHITE), ball::draw);
+        ball.draw(poseStack.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE)));
 
         // And some light on the floor, the less the higher it flies
         float onFloor = strength * 0.4F * Mth.clamp(1.0F - altitude / 4.0F, 0.0F, 1.0F);
@@ -70,8 +73,8 @@ public final class HorseAura {
         if (onFloor > 0.01F) {
             poseStack.pushPose();
             poseStack.translate(0.0F, ground + 0.01F, 0.0F);
-            poseStack.rotateDegrees(Axis.XP, -90.0F);
-            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypesAccessor.mohorses$eyes().apply(WHITE), (pose, buffer) -> floor(pose, buffer, color, onFloor, radius));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            floor(poseStack.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE)), color, onFloor, radius);
             poseStack.popPose();
         }
     }
@@ -141,10 +144,10 @@ public final class HorseAura {
         float fade = 1.0F - part;
 
         buffer.addVertex(pose, x, y, z)
-                .setColor(ARGB.color(strength * fade * Mth.sqrt(fade), color))
+                .setColor(Colors.color(strength * fade * Mth.sqrt(fade), color))
                 .setUv(0.5F, 0.5F)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightCoordsUtil.FULL_BRIGHT)
+                .setLight(LightTexture.FULL_BRIGHT)
                 .setNormal(pose, 0.0F, 0.0F, 1.0F);
     }
 

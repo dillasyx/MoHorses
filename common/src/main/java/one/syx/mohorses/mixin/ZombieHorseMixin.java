@@ -1,6 +1,6 @@
 package one.syx.mohorses.mixin;
 
-import net.minecraft.world.entity.animal.equine.ZombieHorse;
+import net.minecraft.world.entity.animal.horse.ZombieHorse;
 import one.syx.mohorses.entity.ZombieHorseDecay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

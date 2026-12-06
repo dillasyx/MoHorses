@@ -1,16 +1,16 @@
 package one.syx.mohorses.entity;
 
+import net.minecraft.nbt.CompoundTag;
+import one.syx.mohorses.Nbt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.Weighted;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -25,15 +25,13 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import one.syx.mohorses.ModConstants;
 import org.jetbrains.annotations.Nullable;
@@ -77,11 +75,11 @@ public class WildUnicorn extends MoHorse {
     ///
     /// The weights of the biomes only say how common it is in one biome compared to another. How many other animals a biome
     /// has is taken out of it again: in a meadow, where so little else lives, the same weight would mean a lot more unicorns.
-    public static boolean checkSpawnRules(EntityType<? extends Mob> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+    public static boolean checkSpawnRules(EntityType<? extends Mob> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (!level.getBlockState(pos.below()).is(SPAWNABLE_ON))
             return false;
 
-        if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION)
+        if (reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION)
             return true;
 
         double groupChance = Math.min(1.0, CHANCE_PER_WEIGHT * totalWeight(level, pos));
@@ -90,14 +88,14 @@ public class WildUnicorn extends MoHorse {
             return false;
 
         // Chunks are generated on other threads, which must not look at the entities of the level: those look when they appear
-        return reason != EntitySpawnReason.NATURAL || !(level instanceof ServerLevel serverLevel) || !unicornNear(serverLevel, pos, null);
+        return reason != MobSpawnType.NATURAL || !(level instanceof ServerLevel serverLevel) || !unicornNear(serverLevel, pos, null);
     }
 
     /// The weights of all animals together that could spawn there
     private static int totalWeight(ServerLevelAccessor level, BlockPos pos) {
-        MobSpawnSettings spawns = level.environmentAttributes().getValue(EnvironmentAttributes.NATURAL_MOB_SPAWNS, pos);
+        MobSpawnSettings spawns = level.getBiome(pos).value().getMobSettings();
 
-        return spawns.getMobsToSpawn(MobCategory.CREATURE).unwrap().stream().mapToInt(Weighted::weight).sum();
+        return spawns.getMobs(MobCategory.CREATURE).unwrap().stream().mapToInt(spawn -> spawn.getWeight().asInt()).sum();
     }
 
     private static boolean unicornNear(ServerLevel level, BlockPos pos, @Nullable MoHorse except) {
@@ -106,8 +104,8 @@ public class WildUnicorn extends MoHorse {
     }
 
     @Override
-    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData groupData) {
-        this.justSpawned = reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION;
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData groupData) {
+        this.justSpawned = reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
 
         return super.finalizeSpawn(level, difficulty, reason, groupData);
     }
@@ -141,15 +139,15 @@ public class WildUnicorn extends MoHorse {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(CompoundTag output) {
         super.addAdditionalSaveData(output);
         output.putBoolean("JustSpawned", this.justSpawned);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        this.justSpawned = input.getBooleanOr("JustSpawned", false);
+        this.justSpawned = Nbt.getBooleanOr(input, "JustSpawned", false);
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -195,6 +193,11 @@ public class WildUnicorn extends MoHorse {
     /// No saddle and no armor, not even from a dispenser
     @Override
     public boolean canUseSlot(EquipmentSlot slot) {
-        return slot != EquipmentSlot.SADDLE && slot != EquipmentSlot.BODY && super.canUseSlot(slot);
+        return slot != EquipmentSlot.BODY && super.canUseSlot(slot);
+    }
+
+    @Override
+    public boolean isSaddleable() {
+        return false;
     }
 }

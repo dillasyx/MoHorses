@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_netherite_horse_armor": {
+    "has_diamond_horse_armor": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:netherite_horse_armor"
+            "items": "minecraft:diamond_horse_armor"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "mohorses:crystal_horse_armor"
+        "recipe": "mohorses:crystal_horse_armor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_netherite_horse_armor"
+      "has_diamond_horse_armor"
     ]
   ],
   "rewards": {

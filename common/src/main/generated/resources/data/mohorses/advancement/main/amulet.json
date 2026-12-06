@@ -13,6 +13,7 @@
       "translate": "advancements.mohorses.amulet.description"
     },
     "icon": {
+      "count": 1,
       "id": "mohorses:pet_amulet"
     },
     "title": {

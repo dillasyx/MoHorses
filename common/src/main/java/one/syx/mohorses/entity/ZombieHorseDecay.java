@@ -3,12 +3,11 @@ package one.syx.mohorses.entity;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.ConversionParams;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.equine.SkeletonHorse;
-import net.minecraft.world.entity.animal.equine.ZombieHorse;
+import net.minecraft.world.entity.animal.horse.SkeletonHorse;
+import net.minecraft.world.entity.animal.horse.ZombieHorse;
 import net.minecraft.world.item.ItemStack;
 import one.syx.mohorses.advancement.HorseEvents;
 import one.syx.mohorses.registry.ParticleRegistry;
@@ -89,14 +88,14 @@ public final class ZombieHorseDecay {
     private static void turnToSkeleton(ZombieHorse horse, ServerLevel level) {
         MoHorse.spawnMaggots(level, horse, 1);
 
-        SkeletonHorse skeleton = horse.convertTo(EntityTypes.SKELETON_HORSE, ConversionParams.single(horse, true, false), next -> {
+        SkeletonHorse skeleton = HorseTransfer.convert(horse, EntityType.SKELETON_HORSE, next -> {
             HorseTransfer.copy(horse, next, false);
 
             ItemStack armor = next.getBodyArmorItem();
 
-            if (!armor.isEmpty() && !next.isEquippableInSlot(armor, EquipmentSlot.BODY)) {
+            if (!armor.isEmpty() && !next.isBodyArmorItem(armor)) {
                 next.setItemSlot(EquipmentSlot.BODY, ItemStack.EMPTY);
-                next.spawnAtLocation(level, armor);
+                next.spawnAtLocation(armor);
             }
         });
 

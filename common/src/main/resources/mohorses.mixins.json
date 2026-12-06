@@ -10,21 +10,19 @@
     "AbstractHorseMixin",
     "EntityMixin",
     "HorseMixin",
+    "LivingEntityAccessor",
     "LivingEntityMixin",
     "MobMixin",
     "ThrownEggMixin",
     "ZombieHorseMixin"
   ],
   "client": [
-    "client.AbstractEquineModelMixin",
-    "client.AbstractHorseRendererMixin",
     "client.DefaultTooltipPositionerMixin",
-    "client.DonkeyRendererMixin",
-    "client.EquineRenderStateMixin",
+    "client.ChestedHorseRendererMixin",
     "client.HorseMarkingLayerMixin",
+    "client.HorseModelMixin",
     "client.HorseRendererMixin",
     "client.LocalPlayerMixin",
-    "client.RenderTypesAccessor",
     "client.UndeadHorseRendererMixin"
   ]
 }

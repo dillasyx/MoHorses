@@ -256,7 +256,7 @@
   "book.mohorses.guide.entry.whip.name": "Fouet",
   "book.mohorses.guide.entry.whip.description": "Pour les licornes qui chargent",
   "book.mohorses.guide.crystal_armor.title": "Cristal",
-  "book.mohorses.guide.crystal_armor.text": "Les chevaux chauves-souris, licornes, pégases, pégases sombres, chevaux féeriques et fantômes ne portent **que** l'armure en cristal. Elle protège comme celle en netherite et se fabrique avec.\n\nZèbres, zébrânes, cauchemars et les licornes et pégases morts-vivants ne portent pas d'armure.",
+  "book.mohorses.guide.crystal_armor.text": "Les chevaux chauves-souris, licornes, pégases, pégases sombres, chevaux féeriques et fantômes ne portent **que** l'armure en cristal. Elle protège comme la netherite et se fabrique avec une armure en diamant pour cheval.\n\nZèbres, zébrânes, cauchemars et les licornes et pégases morts-vivants ne portent pas d'armure.",
   "book.mohorses.guide.entry.crystal_armor.name": "Armure en cristal",
   "book.mohorses.guide.entry.crystal_armor.description": "Pour les chevaux magiques",
   "book.mohorses.guide.shuffling.title": "Dansez !",

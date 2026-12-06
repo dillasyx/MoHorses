@@ -3,9 +3,16 @@
 Horses, horse breeding and the special horses of DrZhark's Mo' Creatures, rebuilt for current Minecraft
 on top of the vanilla horse look. Heavily inspired by Mo' Creatures, licensed under the GPLv3.
 
-- Minecraft 26.3, Java 25
+- Minecraft 1.21.1, Java 21
 - Fabric, NeoForge and Forge from one code base (`common` + one module per loader)
-- Horses use the vanilla horse model and animations, with wings and horns added on top. The maggot uses [GeckoLib](https://github.com/bernie-g/geckolib) 5
+- Horses use the vanilla horse model and animations, with wings and horns added on top. The maggot uses [GeckoLib](https://github.com/bernie-g/geckolib) 4
+
+### Differences in this 1.21.1 version
+
+- Foals are the adult model drawn small, with the adult textures, like vanilla foals of this version
+- There is no netherite horse armor in 1.21.1: Crystal Horse Armor is made from diamond horse armor (with diamonds and glass)
+- Vanilla zombie horses don't burn in the sun in 1.21.1, so they don't look for shade. The undead horses of this mod still do
+- The Piglin Brute on a Wild Nightmare carries a golden axe, as there are no spears
 
 ## Horses
 
@@ -16,7 +23,7 @@ on top of the vanilla horse look. Heavily inspired by Mo' Creatures, licensed un
 | Zonkey | Zebra + Donkey | Sterile, no armor |
 | Bat Horse | Essence of Darkness on a Zorse standing on the ground above the clouds | Flies. Breeds and heals with Essence of Darkness |
 | Nightmare | Essence of Fire on a Zorse | Fire immune, no armor. Breeds like a horse, heals with Essence of Fire. Feed it redstone: for a minute it is faster and leaves a trail of fire when ridden (only particles without mob griefing) |
-| Wild Nightmare | Spawns rarely and alone in the Nether Wastes, Soul Sand Valleys and Basalt Deltas (biome tag `mohorses:spawns_wild_nightmares`) | Hostile, can't be tamed. One in twenty comes with a Piglin Brute riding it, golden spear in hand. Drops leather, and with a 15 % chance a Heart of Fire when a player kills it |
+| Wild Nightmare | Spawns rarely and alone in the Nether Wastes, Soul Sand Valleys and Basalt Deltas (biome tag `mohorses:spawns_wild_nightmares`) | Hostile, can't be tamed. One in twenty comes with a Piglin Brute riding it, golden axe in hand. Drops leather, and with a 15 % chance a Heart of Fire when a player kills it |
 | Unicorn | Essence of Light on a Nightmare | Crack the whip while riding and it charges, head down: only then does its horn hurt. Glides down slowly, leaving a trail of stars when it jumps or glides, no fall damage. Drops its horn when it dies. Breeds and heals with Essence of Light |
 | Wild Unicorn | Spawns very rarely and alone in Flower Forests, Meadows, Lush Caves, Cherry Groves, Old Growth Birch Forests and Groves (biome tags `mohorses:spawns_wild_unicorns/weight_5` to `weight_1`, how common it is there compared to the others), never within 96 blocks of another unicorn | Peaceful until attacked, then it fights back, horn down, and calms down after 20 seconds without another hit. Can't be tamed. Drops its horn and leather |
 | Pegasus | Essence of Light on a Bat Horse standing on the ground above the clouds | Flies. Breeds and heals with Essence of Light |
@@ -46,7 +53,7 @@ wear only Crystal Horse Armor (saddle and armor are as see-through as the ghost)
 All of them can be saddled. As in Mo' Creatures, only the Zonkey, the Pegasi (Pegasus, Dark Pegasus and their undead and
 skeleton forms; here the Ghost Pegasus too) and the Fairy Horse carry a chest (shears take it off again); a horse that turns into a kind
 without one drops it. The Zorse wears the
-normal horse armor. Crystal Horse Armor (as strong as netherite; crafted from netherite horse armor, diamonds and glass)
+normal horse armor. Crystal Horse Armor (as strong as netherite; crafted from diamond horse armor, diamonds and glass)
 is, as in Mo' Creatures, only for the Bat Horse, Unicorn, Pegasus, Dark Pegasus, Fairy Horse and the ghosts, which wear
 nothing else (entity type tag `mohorses:can_wear_crystal_horse_armor`). Zebras, Zonkeys, Nightmares, Undead and Skeleton
 Unicorns and Pegasi wear no armor; a horse that turns into a kind that can't wear its armor drops it.

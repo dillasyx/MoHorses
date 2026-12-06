@@ -1,9 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "key": {
-    "D": "mohorses:essence_of_darkness",
-    "F": "mohorses:essence_of_fire",
-    "U": "mohorses:essence_of_undead"
+    "D": {
+      "item": "mohorses:essence_of_darkness"
+    },
+    "F": {
+      "item": "mohorses:essence_of_fire"
+    },
+    "U": {
+      "item": "mohorses:essence_of_undead"
+    }
   },
   "pattern": [
     "U",
@@ -11,6 +18,7 @@
     "D"
   ],
   "result": {
+    "count": 1,
     "id": "mohorses:essence_of_light"
   }
 }

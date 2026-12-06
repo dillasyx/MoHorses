@@ -1,10 +1,12 @@
 package one.syx.mohorses.loot;
 
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import one.syx.mohorses.registry.LootTableRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -24,23 +26,23 @@ public record HeartDropCondition(float chance, float lootingBonus) implements Lo
     ).apply(instance, HeartDropCondition::new));
 
     @Override
-    public MapCodec<HeartDropCondition> codec() {
-        return MAP_CODEC;
+    public LootItemConditionType getType() {
+        return LootTableRegistry.HEART_DROP.get();
     }
 
     @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
+    public Set<LootContextParam<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.LAST_DAMAGE_PLAYER, LootContextParams.ATTACKING_ENTITY);
     }
 
     @Override
     public boolean test(LootContext context) {
-        if (!context.hasParameter(LootContextParams.LAST_DAMAGE_PLAYER))
+        if (!context.hasParam(LootContextParams.LAST_DAMAGE_PLAYER))
             return false;
 
         int looting = 0;
 
-        if (context.getOptional(LootContextParams.ATTACKING_ENTITY) instanceof LivingEntity attacker)
+        if (context.getParamOrNull(LootContextParams.ATTACKING_ENTITY) instanceof LivingEntity attacker)
             looting = EnchantmentHelper.getEnchantmentLevel(
                     context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), attacker);
 

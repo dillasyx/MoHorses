@@ -1,22 +1,21 @@
 package one.syx.mohorses.mixin;
 
+import net.minecraft.nbt.CompoundTag;
+import one.syx.mohorses.Nbt;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
-import net.minecraft.world.entity.animal.equine.ZombieHorse;
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.ZombieHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import one.syx.mohorses.entity.AvoidSunGoal;
 import one.syx.mohorses.entity.EggNuzzle;
 import one.syx.mohorses.entity.HorseTransfer;
@@ -39,10 +38,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /// - zombie horses rot (see [ZombieHorseDecay], the state lives in ZombieHorseMixin)
 /// - the owner can be handed on to the horse that replaces this one (see [HorseTransfer])
 @Mixin(AbstractHorse.class)
-public abstract class AbstractHorseMixin extends Animal implements HorseTransfer.OwnerAccess, VanillaHorseEssences.State, EggNuzzle.Nuzzling {
-    @Shadow
-    private @Nullable EntityReference<LivingEntity> owner;
-
+public abstract class AbstractHorseMixin extends Animal implements VanillaHorseEssences.State, EggNuzzle.Nuzzling {
     @Shadow
     protected SimpleContainer inventory;
 
@@ -65,10 +61,6 @@ public abstract class AbstractHorseMixin extends Animal implements HorseTransfer
         super(type, level);
     }
 
-    @Override
-    public void mohorses$setOwnerReference(@Nullable EntityReference<LivingEntity> owner) {
-        this.owner = owner;
-    }
 
     // ------------------------------------------------------------------------------------------------
     // Essences on vanilla horses
@@ -123,7 +115,7 @@ public abstract class AbstractHorseMixin extends Animal implements HorseTransfer
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void mohorses$saveEssence(ValueOutput output, CallbackInfo ci) {
+    private void mohorses$saveEssence(CompoundTag output, CallbackInfo ci) {
         if (this.mohorses$essenceTarget != VanillaHorseEssences.TARGET_NONE) {
             output.putInt("MoHorsesEssenceTarget", this.mohorses$essenceTarget);
             output.putInt("MoHorsesEssenceTicks", this.mohorses$essenceTicks);
@@ -138,18 +130,18 @@ public abstract class AbstractHorseMixin extends Animal implements HorseTransfer
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void mohorses$loadEssence(ValueInput input, CallbackInfo ci) {
-        this.mohorses$essenceTarget = input.getIntOr("MoHorsesEssenceTarget", VanillaHorseEssences.TARGET_NONE);
-        this.mohorses$essenceTicks = input.getIntOr("MoHorsesEssenceTicks", 0);
-        this.mohorses$maggotsLeft = input.getIntOr("MoHorsesMaggotsLeft", 0);
-        this.mohorses$essenceVariant = input.getIntOr("MoHorsesEssenceVariant", 0);
+    private void mohorses$loadEssence(CompoundTag input, CallbackInfo ci) {
+        this.mohorses$essenceTarget = Nbt.getIntOr(input, "MoHorsesEssenceTarget", VanillaHorseEssences.TARGET_NONE);
+        this.mohorses$essenceTicks = Nbt.getIntOr(input, "MoHorsesEssenceTicks", 0);
+        this.mohorses$maggotsLeft = Nbt.getIntOr(input, "MoHorsesMaggotsLeft", 0);
+        this.mohorses$essenceVariant = Nbt.getIntOr(input, "MoHorsesEssenceVariant", 0);
 
         // Zombie horses that were transformed by a version up to 1.0.7
         HorseTransfer.keepTamed((AbstractHorse)(Object)this);
 
         if (this instanceof ZombieHorseDecay.Decaying decaying) {
-            decaying.mohorses$setDecayStage(input.getIntOr("MoHorsesDecayStage", 0));
-            decaying.mohorses$setDecayTicks(input.getIntOr("MoHorsesDecayTicks", 0));
+            decaying.mohorses$setDecayStage(Nbt.getIntOr(input, "MoHorsesDecayStage", 0));
+            decaying.mohorses$setDecayTicks(Nbt.getIntOr(input, "MoHorsesDecayTicks", 0));
         }
     }
 
@@ -220,12 +212,12 @@ public abstract class AbstractHorseMixin extends Animal implements HorseTransfer
             ItemStack stack = this.inventory.getItem(i);
 
             if (!stack.isEmpty()) {
-                spawnAtLocation(level, stack);
+                spawnAtLocation(stack);
                 this.inventory.setItem(i, ItemStack.EMPTY);
             }
         }
 
-        spawnAtLocation(level, Items.CHEST);
+        spawnAtLocation(Items.CHEST);
         chested.setChest(false);
     }
 }
