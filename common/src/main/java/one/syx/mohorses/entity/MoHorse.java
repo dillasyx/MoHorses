@@ -674,9 +674,11 @@ public class MoHorse extends AbstractChestedHorse {
                 && horse.isInLove();
     }
 
+    /// With itself as the partner (a spawn egg used on the horse) the foal is of its own kind, even for kinds that don't
+    /// breed true or not at all
     @Override
     public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        HorseKind childKind = partner instanceof Animal animal ? offspringKind(animal) : null;
+        HorseKind childKind = partner == this ? kind() : partner instanceof Animal animal ? offspringKind(animal) : null;
 
         if (childKind == null)
             return null;
