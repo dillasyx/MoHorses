@@ -1,6 +1,6 @@
 [versions]
 # Mod
-    mod                             = "1.0.9"
+    mod                             = "1.0.10"
 
 # Dependencies
     geckolib                        = "5.5.7"
