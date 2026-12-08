@@ -1,5 +1,6 @@
 package one.syx.mohorses.client.renderer;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -60,15 +61,27 @@ public class MoHorseRenderer extends MobRenderer<MoHorse, MoHorseModel> {
         this.model = this.models.get(this.state.showsZombieHorse ? HorseKind.Shape.HORSE : this.state.displayedKind.shape());
         this.model.state = this.state;
 
-        // Ghosts hover a little above the ground, bobbing gently
         poseStack.pushPose();
 
+        // Drawn mirrored (on the entity pages of Modonomicon) near and far are swapped: the far legs would cover the
+        // near ones and culling would show the inside. Flipping the depth back, as vanilla does in the inventory, fixes both
+        if (isMirrored(poseStack))
+            poseStack.scale(1.0F, 1.0F, -1.0F);
+
+        // Ghosts hover a little above the ground, bobbing gently
         if (this.state.floating)
             poseStack.translate(0.0F, (MoHorse.GHOST_HOVER + Mth.sin(this.state.ageInTicks * 0.08F) * 0.04F) * this.state.scale, 0.0F);
 
         super.render(horse, entityYaw, partialTicks, poseStack, buffers, light);
         HorseAura.render(this.state, poseStack, buffers);
         poseStack.popPose();
+    }
+
+    /// Whether the horse ends up mirrored on screen, which turns its faces inside out. In the world the perspective
+    /// projection flips the handedness once; the GUI projection (y pointing down) does too, which vanilla undoes with a
+    /// mirrored pose (inventory, amulet preview), but some screens don't (the entity pages of Modonomicon).
+    private static boolean isMirrored(PoseStack poseStack) {
+        return poseStack.last().pose().determinant() * RenderSystem.getProjectionMatrix().determinant() > 0.0F;
     }
 
     /// The same size as vanilla horses and donkeys
@@ -82,11 +95,14 @@ public class MoHorseRenderer extends MobRenderer<MoHorse, MoHorseModel> {
 
     /// Fairy Horses have see-through wings and ghosts are see-through altogether: they are drawn translucent, and with
     /// back-face culling, so the top and bottom face of the flat wings (painted with the same picture) don't flicker
-    /// against each other
+    /// against each other.
     @Override
     protected @Nullable RenderType getRenderType(MoHorse horse, boolean bodyVisible, boolean translucent, boolean glowing) {
-        if (bodyVisible && !translucent && (this.state.displayedKind.shape() == HorseKind.Shape.FAIRY || this.state.displayedKind.isGhost()))
-            return RenderType.entityTranslucentCull(getTextureLocation(horse));
+        if (bodyVisible && !translucent && (this.state.displayedKind.shape() == HorseKind.Shape.FAIRY || this.state.displayedKind.isGhost())) {
+            ResourceLocation texture = getTextureLocation(horse);
+
+            return RenderType.entityTranslucentCull(texture);
+        }
 
         return super.getRenderType(horse, bodyVisible, translucent, glowing);
     }

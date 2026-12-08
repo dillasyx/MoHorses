@@ -15,5 +15,22 @@
     {
       "entry": "mohorses:breeding/pegasus"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:entity",
+      "entity_id": "mohorses:fairy_horse",
+      "scale": 0.7,
+      "rotate": false,
+      "default_rotation": 135,
+      "offset": 0.4,
+      "text": "book.mohorses.guide.fairy_horse.entity",
+      "name": "entity.mohorses.fairy_horse"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.fairy_horse.title",
+      "text": "book.mohorses.guide.fairy_horse.text"
+    }
   ]
 }

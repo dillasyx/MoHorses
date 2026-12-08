@@ -18,8 +18,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:book",
-    "mohorses:sugar_lump"
+    { "item": "minecraft:book" },
+    { "item": "mohorses:sugar_lump" }
   ],
   "result": {
     "id": "modonomicon:modonomicon",

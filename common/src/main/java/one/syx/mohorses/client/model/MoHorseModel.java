@@ -36,6 +36,8 @@ import java.util.function.Supplier;
 /// The wing poses and flapping are taken from the original Mo' Creatures horse model.
 public class MoHorseModel extends HorseModel<MoHorse> {
     private static final float DEG_TO_RAD = Mth.DEG_TO_RAD;
+    /// How much of their texture's opacity the butterfly wings keep
+    private static final float BUTTERFLY_WING_OPACITY = 0.6F;
 
     /// What the renderer found out about the horse for this frame
     public MoHorseRenderState state = new MoHorseRenderState();
@@ -135,7 +137,36 @@ public class MoHorseModel extends HorseModel<MoHorse> {
     /// Ghosts are as see-through as they are right now
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
-        super.renderToBuffer(poseStack, buffer, light, overlay, this.state.displayedKind.isGhost() ? Colors.multiplyAlpha(color, this.state.ghostOpacity) : color);
+        int bodyColor = this.state.displayedKind.isGhost() ? Colors.multiplyAlpha(color, this.state.ghostOpacity) : color;
+
+        if (this.leftButterflyWing == null || this.rightButterflyWing == null) {
+            super.renderToBuffer(poseStack, buffer, light, overlay, bodyColor);
+            return;
+        }
+
+        this.leftButterflyWing.visible = false;
+        this.rightButterflyWing.visible = false;
+        super.renderToBuffer(poseStack, buffer, light, overlay, bodyColor);
+        this.leftButterflyWing.visible = true;
+        this.rightButterflyWing.visible = true;
+
+        // The butterfly wings on their own, fainter: this version lays see-through faces one over the other, where newer
+        // ones mix them (order independent transparency), and the wings would look nearly solid
+        poseStack.pushPose();
+
+        // As vanilla draws the body of a foal
+        if (this.young) {
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            poseStack.translate(0.0F, 20.0F / 16.0F, 0.0F);
+        }
+
+        this.body.translateAndRotate(poseStack);
+
+        int wingColor = Colors.multiplyAlpha(bodyColor, BUTTERFLY_WING_OPACITY);
+
+        this.leftButterflyWing.render(poseStack, buffer, light, overlay, wingColor);
+        this.rightButterflyWing.render(poseStack, buffer, light, overlay, wingColor);
+        poseStack.popPose();
     }
 
     /// On the ground the wings hang folded along the flanks. In the air they spread out and keep beating: slow and
@@ -213,6 +244,7 @@ public class MoHorseModel extends HorseModel<MoHorse> {
         PartDefinition head = root.getChild("head_parts").getChild("head");
 
         addChests(body);
+        addBabyLegs(root);
 
         switch (shape) {
             case DONKEY -> addDonkeyEars(head);
@@ -226,6 +258,24 @@ public class MoHorseModel extends HorseModel<MoHorse> {
         }
 
         return LayerDefinition.create(mesh, shape.textureSize(), shape.textureSize());
+    }
+
+    /// The long legs of the foals. Vanilla stretches the adult leg up and down alike, so its top half reaches up into the
+    /// body, and the front legs, which stand a little in front of the chest, show it there. These start under the body
+    /// like the adult legs and end at the same place
+    private static void addBabyLegs(PartDefinition root) {
+        // The 11 long leg stretched to 16.5: from -1.01 (as the adult leg) down to 15.49 (as the vanilla foal leg)
+        CubeDeformation stretch = new CubeDeformation(0.0F, 2.75F, 0.0F);
+        float top = 1.74F;
+
+        root.addOrReplaceChild("left_hind_baby_leg", CubeListBuilder.create().texOffs(48, 21).mirror().addBox(-3.0F, top, -1.0F, 4.0F, 11.0F, 4.0F, stretch),
+                PartPose.offset(4.0F, 14.0F, 7.0F));
+        root.addOrReplaceChild("right_hind_baby_leg", CubeListBuilder.create().texOffs(48, 21).addBox(-1.0F, top, -1.0F, 4.0F, 11.0F, 4.0F, stretch),
+                PartPose.offset(-4.0F, 14.0F, 7.0F));
+        root.addOrReplaceChild("left_front_baby_leg", CubeListBuilder.create().texOffs(48, 21).mirror().addBox(-3.0F, top, -1.9F, 4.0F, 11.0F, 4.0F, stretch),
+                PartPose.offset(4.0F, 14.0F, -12.0F));
+        root.addOrReplaceChild("right_front_baby_leg", CubeListBuilder.create().texOffs(48, 21).addBox(-1.0F, top, -1.9F, 4.0F, 11.0F, 4.0F, stretch),
+                PartPose.offset(-4.0F, 14.0F, -12.0F));
     }
 
     /// The vanilla donkey's saddle bags

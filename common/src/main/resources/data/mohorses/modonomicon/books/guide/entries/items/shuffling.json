@@ -12,5 +12,12 @@
     {
       "entry": "mohorses:items/amulets"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.shuffling.title",
+      "text": "book.mohorses.guide.shuffling.text"
+    }
   ]
 }

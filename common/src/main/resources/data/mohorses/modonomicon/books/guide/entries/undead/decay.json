@@ -12,5 +12,22 @@
     {
       "entry": "mohorses:undead/undead_horses"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:entity",
+      "entity_id": "mohorses:maggot",
+      "scale": 1.2,
+      "rotate": false,
+      "default_rotation": -45,
+      "offset": -0.35,
+      "text": "book.mohorses.guide.decay.entity",
+      "name": "entity.mohorses.maggot"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.decay.title",
+      "text": "book.mohorses.guide.decay.text"
+    }
   ]
 }

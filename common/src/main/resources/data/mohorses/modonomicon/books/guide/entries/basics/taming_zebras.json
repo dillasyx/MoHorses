@@ -12,5 +12,26 @@
     {
       "entry": "mohorses:basics/welcome"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:entity",
+      "entity_id": "mohorses:zebra",
+      "scale": 0.7,
+      "rotate": false,
+      "default_rotation": 135,
+      "offset": 0.4,
+      "text": "book.mohorses.guide.taming_zebras.entity",
+      "name": "entity.mohorses.zebra"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.taming_zebras.title",
+      "text": "book.mohorses.guide.taming_zebras.text"
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "recipe_id_1": "mohorses:sugar_lump"
+    }
   ]
 }

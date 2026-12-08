@@ -12,5 +12,22 @@
     {
       "entry": "mohorses:breeding/pegasus"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:entity",
+      "entity_id": "mohorses:dark_pegasus",
+      "scale": 0.7,
+      "rotate": false,
+      "default_rotation": 135,
+      "offset": 0.4,
+      "text": "book.mohorses.guide.dark_pegasus.entity",
+      "name": "entity.mohorses.dark_pegasus"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.dark_pegasus.title",
+      "text": "book.mohorses.guide.dark_pegasus.text"
+    }
   ]
 }

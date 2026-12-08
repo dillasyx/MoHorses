@@ -12,5 +12,16 @@
     {
       "entry": "mohorses:items/amulets"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.whip.title",
+      "text": "book.mohorses.guide.whip.text"
+    },
+    {
+      "type": "modonomicon:crafting_recipe",
+      "recipe_id_1": "mohorses:whip"
+    }
   ]
 }

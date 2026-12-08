@@ -12,5 +12,12 @@
     {
       "entry": "mohorses:basics/taming_zebras"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.above_the_clouds.title",
+      "text": "book.mohorses.guide.above_the_clouds.text"
+    }
   ]
 }

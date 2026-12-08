@@ -66,6 +66,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.Vec3;
 import one.syx.mohorses.item.HorseAmuletItem;
+import one.syx.mohorses.item.ModSpawnEggItem;
 import one.syx.mohorses.registry.EntityRegistry;
 import one.syx.mohorses.registry.ItemRegistry;
 import one.syx.mohorses.registry.ParticleRegistry;
@@ -683,9 +684,19 @@ public class MoHorse extends AbstractChestedHorse {
                 && horse.isInLove();
     }
 
+    /// The middle mouse button in creative mode picks the spawn egg, for a dyed Fairy Horse the one of its colour
+    @Override
+    public @Nullable ItemStack getPickResult() {
+        DyeColor color = kind() == HorseKind.FAIRY_HORSE ? getFairyColor() : null;
+
+        return color != null ? ItemRegistry.fairySpawnEgg(color) : ModSpawnEggItem.pick(getType());
+    }
+
+    /// With itself as the partner (a spawn egg used on the horse) the foal is of its own kind, even for kinds that don't
+    /// breed true or not at all
     @Override
     public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        HorseKind childKind = partner instanceof Animal animal ? offspringKind(animal) : null;
+        HorseKind childKind = partner == this ? kind() : partner instanceof Animal animal ? offspringKind(animal) : null;
 
         if (childKind == null)
             return null;

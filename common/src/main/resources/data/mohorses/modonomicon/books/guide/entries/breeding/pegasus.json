@@ -12,5 +12,22 @@
     {
       "entry": "mohorses:breeding/bat_horse"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:entity",
+      "entity_id": "mohorses:pegasus",
+      "scale": 0.7,
+      "rotate": false,
+      "default_rotation": 135,
+      "offset": 0.4,
+      "text": "book.mohorses.guide.pegasus.entity",
+      "name": "entity.mohorses.pegasus"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.pegasus.title",
+      "text": "book.mohorses.guide.pegasus.text"
+    }
   ]
 }

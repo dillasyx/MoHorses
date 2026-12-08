@@ -20,7 +20,10 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.ItemStack;
+import one.syx.mohorses.item.ModSpawnEggItem;
 import one.syx.mohorses.registry.SoundRegistry;
+import org.jetbrains.annotations.Nullable;
 
 public class MaggotEntity extends Monster implements GeoEntity {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.maggot.idle");
@@ -39,6 +42,18 @@ public class MaggotEntity extends Monster implements GeoEntity {
 
     public boolean isWiggling() {
         return this.wiggleTicks > 0;
+    }
+
+    /// Harmless, so it stays in peaceful mode too, as in the newer versions
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
+    }
+
+    /// The middle mouse button in creative mode picks the spawn egg
+    @Override
+    public @Nullable ItemStack getPickResult() {
+        return ModSpawnEggItem.pick(getType());
     }
 
     @Override

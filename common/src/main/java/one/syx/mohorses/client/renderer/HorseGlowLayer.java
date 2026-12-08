@@ -37,7 +37,7 @@ public class HorseGlowLayer extends RenderLayer<MoHorse, MoHorseModel> {
 
         ResourceLocation texture = MoHorseRenderer.textureOf(state).withPath(path -> path.replace(".png", "_glow.png"));
 
-        getParentModel().renderToBuffer(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, Colors.white(Math.min(strength, 1.0F)));
+        getParentModel().renderToBuffer(poseStack, buffers.getBuffer(HorseRenderTypes.glow(texture)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, Colors.white(Math.min(strength, 1.0F)));
     }
 
     /// How bright it shines right now, from 0 (not at all) to 1

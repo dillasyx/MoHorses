@@ -51,7 +51,7 @@ public class HorseEyesLayer extends RenderLayer<MoHorse, MoHorseModel> {
         ResourceLocation texture = state.displayedKind == HorseKind.GHOST_HORSE ? ADULT_SMALL : ADULT;
         int tint = Colors.color(Mth.clamp(strength, 0.0F, 1.0F), Colors.lerp(sparkle * 0.75F, Colors.opaque(color), 0xFFFFFFFF));
 
-        getParentModel().renderToBuffer(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
+        getParentModel().renderToBuffer(poseStack, buffers.getBuffer(HorseRenderTypes.glow(texture)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
     }
 
     /// Mostly 0, with a short peak of 1 each turn

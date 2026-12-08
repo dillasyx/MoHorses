@@ -8,5 +8,20 @@
   "x": -2,
   "y": 0,
   "background": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/star_gold",
-  "parents": []
+  "parents": [],
+  "pages": [
+    {
+      "type": "modonomicon:spotlight",
+      "title": "item.mohorses.heart_of_darkness",
+      "item": {
+        "id": "mohorses:heart_of_darkness"
+      },
+      "text": "book.mohorses.guide.hearts.spotlight"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.hearts.title",
+      "text": "book.mohorses.guide.hearts.text"
+    }
+  ]
 }

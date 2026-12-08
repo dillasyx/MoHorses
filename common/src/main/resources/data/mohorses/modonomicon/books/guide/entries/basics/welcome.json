@@ -8,5 +8,12 @@
   "x": -2,
   "y": 0,
   "background": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/star_gold",
-  "parents": []
+  "parents": [],
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.welcome.title",
+      "text": "book.mohorses.guide.welcome.text"
+    }
+  ]
 }

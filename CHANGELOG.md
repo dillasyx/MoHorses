@@ -1,3 +1,7 @@
+## 1.0.10
+
+- A spawn egg used on a horse of Mo' Horses spawns a foal of its kind again, also for Zorses, Zonkeys, Pegasi, Dark Pegasi and the other kinds that don't breed true
+
 ## 1.0.9
 
 - The Sky Amulet a Pegasus comes back in after fairy breeding is good for one use: it breaks when the Pegasus is let out. Crafted Sky Amulets can still be used again and again

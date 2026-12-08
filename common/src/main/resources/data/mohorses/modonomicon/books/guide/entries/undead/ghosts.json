@@ -12,5 +12,22 @@
     {
       "entry": "mohorses:undead/undead_horses"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:entity",
+      "entity_id": "mohorses:ghost_pegasus",
+      "scale": 0.7,
+      "rotate": false,
+      "default_rotation": 135,
+      "offset": 0.4,
+      "text": "book.mohorses.guide.ghosts.entity",
+      "name": "entity.mohorses.ghost_pegasus"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.ghosts.title",
+      "text": "book.mohorses.guide.ghosts.text"
+    }
   ]
 }

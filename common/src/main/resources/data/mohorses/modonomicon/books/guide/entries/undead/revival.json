@@ -12,5 +12,12 @@
     {
       "entry": "mohorses:undead/decay"
     }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "title": "book.mohorses.guide.revival.title",
+      "text": "book.mohorses.guide.revival.text"
+    }
   ]
 }
