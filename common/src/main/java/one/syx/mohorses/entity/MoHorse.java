@@ -23,7 +23,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -295,7 +294,7 @@ public class MoHorse extends AbstractChestedHorse {
                     }
                     else {
                         stack.shrink(1);
-                        player.getInventory().placeItemBackInInventory(disc, Prediction.SERVER_ONLY);
+                        player.getInventory().placeItemBackInInventory(disc);
                     }
 
                     serverLevel.sendParticles(ParticleTypes.NOTE, getX(), getY() + getBbHeight() + 0.3, getZ(), 8, 0.5, 0.3, 0.5, 1.0);

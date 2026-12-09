@@ -53,7 +53,7 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
         this.output = output;
 
         AdvancementHolder root = Advancement.Builder.advancement()
-                .rootDisplay(ItemRegistry.SUGAR_LUMP.get(), title("root"), description("root"),
+                .display(ItemRegistry.SUGAR_LUMP.get(), title("root"), description("root"),
                         Identifier.withDefaultNamespace("gui/advancements/backgrounds/husbandry"), AdvancementType.TASK, false, false, false)
                 .requirements(AdvancementRequirements.Strategy.OR)
                 .addCriterion("horse", tamed(EntityTypes.HORSE))
@@ -139,7 +139,7 @@ public class MoHorsesAdvancementProvider extends FabricAdvancementProvider {
     private AdvancementHolder save(String name, AdvancementHolder parent, Item icon, AdvancementType type, Consumer<Advancement.Builder> criteria) {
         Advancement.Builder builder = Advancement.Builder.advancement()
                 .parent(parent)
-                .display(icon, title(name), description(name), type, true, true, false);
+                .display(icon, title(name), description(name), null, type, true, true, false);
 
         criteria.accept(builder);
 
