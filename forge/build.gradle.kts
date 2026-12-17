@@ -70,9 +70,6 @@ dependencies {
     compileOnly(project(":common"))
 
     annotationProcessor(libs.forge.eventbusvalidator)
-
-    // Mod Dependencies below
-    implementation(libs.geckolib.forge)
 }
 
 tasks.named<Jar>("jar").configure {

@@ -1,12 +1,5 @@
 package one.syx.mohorses.entity;
 
-import com.geckolib.animatable.GeoEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.animation.object.PlayState;
-import com.geckolib.util.GeckoLibUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,13 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import one.syx.mohorses.registry.SoundRegistry;
 
-public class MaggotEntity extends Monster implements GeoEntity {
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.maggot.idle");
-    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.maggot.walk");
-    private static final RawAnimation WIGGLE = RawAnimation.begin().thenPlay("animation.maggot.wiggle");
-
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-
+public class MaggotEntity extends Monster {
     private int wiggleTicks = 0;
 
     public MaggotEntity(EntityType<? extends Monster> entityType, Level level) {
@@ -37,8 +24,10 @@ public class MaggotEntity extends Monster implements GeoEntity {
         this.xpReward = 1 + getRandom().nextInt(3);
     }
 
-    public boolean isWiggling() {
-        return this.wiggleTicks > 0;
+    /// The ticks the current wiggle still runs, 0 when the maggot is not wiggling. Counted on both sides, so the client
+    /// sees its own wiggles
+    public int wiggleTicks() {
+        return this.wiggleTicks;
     }
 
     @Override
@@ -77,20 +66,4 @@ public class MaggotEntity extends Monster implements GeoEntity {
     /// Crawling makes no sound
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {}
-
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<MaggotEntity>("move", 5, test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
-        controllers.add(new AnimationController<MaggotEntity>("wiggle", 0, test -> {
-            if (test.animatable().isWiggling() && !test.isMoving())
-                return test.setAndContinue(WIGGLE);
-
-            return PlayState.STOP;
-        }));
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.cache;
-    }
 }
