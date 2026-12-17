@@ -19,9 +19,6 @@ dependencies {
     modImplementation(libs.fabric)
     modImplementation(libs.fabric.api)
     compileOnly(project(":common"))
-
-    // Mod Dependencies below
-    modImplementation(libs.geckolib.fabric)
 }
 
 // Data generation (recipes, item models, tags) into the common resources, shared by all loaders: ./gradlew :fabric:runDatagen

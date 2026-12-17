@@ -80,7 +80,7 @@ public class MoHorseRenderer extends MobRenderer<MoHorse, MoHorseModel> {
     /// Whether the horse ends up mirrored on screen, which turns its faces inside out. In the world the perspective
     /// projection flips the handedness once; the GUI projection (y pointing down) does too, which vanilla undoes with a
     /// mirrored pose (inventory, amulet preview), but some screens don't (the entity pages of Modonomicon).
-    private static boolean isMirrored(PoseStack poseStack) {
+    static boolean isMirrored(PoseStack poseStack) {
         return poseStack.last().pose().determinant() * RenderSystem.getProjectionMatrix().determinant() > 0.0F;
     }
 

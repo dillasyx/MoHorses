@@ -68,9 +68,6 @@ repositories {
 dependencies {
     implementation(minecraft.dependency(libs.forge))
     compileOnly(project(":common"))
-
-    // Mod Dependencies below
-    implementation(libs.geckolib.forge)
 }
 
 tasks.named<Jar>("jar").configure {

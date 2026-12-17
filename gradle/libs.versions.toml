@@ -1,9 +1,6 @@
 [versions]
 # Mod
-    mod                             = "1.0.10"
-
-# Dependencies
-    geckolib                        = "4.9.3"
+    mod                             = "1.0.11"
 
 # Common
     minecraft-range                 = "[1.21.1]"
@@ -47,12 +44,6 @@
 # https://docs.gradle.org/current/userguide/version_catalogs.html
 
 [libraries]
-# Dependencies
-    geckolib-common                = { group = "software.bernie.geckolib", name = "geckolib-common-1.21.1", version.ref = "geckolib" }
-    geckolib-neoforge              = { group = "software.bernie.geckolib", name = "geckolib-neoforge-1.21.1", version.ref = "geckolib" }
-    geckolib-fabric                = { group = "software.bernie.geckolib", name = "geckolib-fabric-1.21.1", version.ref = "geckolib" }
-    geckolib-forge                 = { group = "software.bernie.geckolib", name = "geckolib-forge-1.21.1", version.ref = "geckolib" }
-
 # Mixin
     mixin                   = { group = "org.spongepowered",        name = "mixin",                 version.ref = "mixin" }
     mixinextras-common      = { group = "io.github.llamalad7",      name = "mixinextras-common",    version.ref = "mixinextras" }

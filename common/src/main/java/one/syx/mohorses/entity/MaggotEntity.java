@@ -1,12 +1,5 @@
 package one.syx.mohorses.entity;
 
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -25,13 +18,7 @@ import one.syx.mohorses.item.ModSpawnEggItem;
 import one.syx.mohorses.registry.SoundRegistry;
 import org.jetbrains.annotations.Nullable;
 
-public class MaggotEntity extends Monster implements GeoEntity {
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.maggot.idle");
-    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.maggot.walk");
-    private static final RawAnimation WIGGLE = RawAnimation.begin().thenPlay("animation.maggot.wiggle");
-
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-
+public class MaggotEntity extends Monster {
     private int wiggleTicks = 0;
 
     public MaggotEntity(EntityType<? extends Monster> entityType, Level level) {
@@ -40,8 +27,10 @@ public class MaggotEntity extends Monster implements GeoEntity {
         this.xpReward = 1 + getRandom().nextInt(3);
     }
 
-    public boolean isWiggling() {
-        return this.wiggleTicks > 0;
+    /// The ticks the current wiggle still runs, 0 when the maggot is not wiggling. Counted on both sides, so the client
+    /// sees its own wiggles
+    public int wiggleTicks() {
+        return this.wiggleTicks;
     }
 
     /// Harmless, so it stays in peaceful mode too, as in the newer versions
@@ -92,20 +81,4 @@ public class MaggotEntity extends Monster implements GeoEntity {
     /// Crawling makes no sound
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {}
-
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<MaggotEntity>(this, "move", 5, test -> test.setAndContinue(test.isMoving() ? WALK : IDLE)));
-        controllers.add(new AnimationController<MaggotEntity>(this, "wiggle", 0, test -> {
-            if (test.getAnimatable().isWiggling() && !test.isMoving())
-                return test.setAndContinue(WIGGLE);
-
-            return PlayState.STOP;
-        }));
-    }
-
-    @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.cache;
-    }
 }

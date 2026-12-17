@@ -1,9 +1,5 @@
 // Dependency repositories
 repositories {
-    // GeckoLib
-    mavenRepo("Geckolib",
-        "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/")
-
     // The local maven repository, for locally published artifacts
     mavenLocal()
 }

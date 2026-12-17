@@ -19,7 +19,7 @@
       "entity_id": "mohorses:maggot",
       "scale": 1.2,
       "rotate": false,
-      "default_rotation": -45,
+      "default_rotation": 135,
       "offset": -0.35,
       "text": "book.mohorses.guide.decay.entity",
       "name": "entity.mohorses.maggot"

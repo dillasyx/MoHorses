@@ -228,12 +228,11 @@ public final class VanillaHorseEssences {
         if (!TransformFlicker.showsNewLook(progress))
             return null;
 
-        String baby = horse.isBaby() ? "_baby" : "";
-
+        // 1.21.1 has no foal textures of its own: foals wear the grown-up ones
         if (target == TARGET_ZOMBIE_HORSE)
-            return ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_zombie" + baby + ".png");
+            return ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_zombie.png");
 
-        return ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_" + Variant.byId(target - TARGET_HORSE - 1).getSerializedName() + baby + ".png");
+        return ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_" + Variant.byId(target - TARGET_HORSE - 1).getSerializedName() + ".png");
     }
 
     private VanillaHorseEssences() {}
