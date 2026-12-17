@@ -50,9 +50,6 @@ neoForge {
 
 dependencies {
     compileOnly(project(":common"))
-
-    // Mod Dependencies below
-    implementation(libs.geckolib.neoforge)
 }
 
 // The finished jar of every loader also goes to build/libs in the project root, all in one place (the sources and
