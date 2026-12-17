@@ -1,3 +1,9 @@
+## 1.0.11
+
+- The Maggot is a plain vanilla model now, GeckoLib is no longer needed. It crawls and wiggles as before
+- The wings of the gray, light gray and magenta Fairy Horses are drawn in full again
+- Unicorns, Zebras and Maggots drop the right amounts again, and a Nightmare drops its Heart of Fire only now and then when a player kills it, as meant
+
 ## 1.0.10
 
 - A spawn egg used on a horse of Mo' Horses spawns a foal of its kind again, also for Zorses, Zonkeys, Pegasi, Dark Pegasi and the other kinds that don't breed true

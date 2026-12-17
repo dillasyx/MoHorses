@@ -9,6 +9,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
+import one.syx.mohorses.client.model.MaggotModel;
 import one.syx.mohorses.client.model.MoHorseModel;
 import one.syx.mohorses.client.particle.FeatherParticle;
 import one.syx.mohorses.client.particle.TinyBatParticle;
@@ -59,8 +60,9 @@ public final class ClientRegistration {
         registrar.accept(ParticleRegistry.TINY_BAT.get(), TinyBatParticle.Provider::new);
     }
 
-    /// Register the model layers of the horse shapes
+    /// Register the model layers of the horse shapes and the maggot
     public static void registerLayerDefinitions(BiConsumer<ModelLayerLocation, Supplier<LayerDefinition>> registrar) {
         MoHorseModel.registerLayers(registrar);
+        registrar.accept(MaggotModel.LAYER, MaggotModel::createLayer);
     }
 }
