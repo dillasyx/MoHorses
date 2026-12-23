@@ -4,6 +4,7 @@
 
 # Common
     minecraft-range                 = "[26.2,26.3)"
+    minecraft-range-fabric          = ">=26.2 <26.3-"
     minecraft                       = "26.2"
     neoform                         = "26.2-2"
     java                            = "25"
