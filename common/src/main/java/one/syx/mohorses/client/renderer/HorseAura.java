@@ -46,7 +46,7 @@ public final class HorseAura {
         // Close to the camera (or around its rider) it would only be a haze
         Vec3 away = new Vec3(state.x, state.y + height, state.z).subtract(camera.pos);
         float distance = (float)away.length();
-        float nearness = Mth.clamp((distance - 1.8F) / 2.2F, 0.0F, 1.0F);
+        float nearness = Math.clamp((distance - 1.8F) / 2.2F, 0.0F, 1.0F);
         float strength = look.strength() * state.darkness * nearness;
 
         if (strength < 0.01F)
@@ -65,7 +65,7 @@ public final class HorseAura {
         submitNodeCollector.submitCustomGeometry(poseStack, RenderTypesAccessor.mohorses$eyes().apply(WHITE), ball::draw);
 
         // And some light on the floor, the less the higher it flies
-        float onFloor = strength * 0.4F * Mth.clamp(1.0F - altitude / 4.0F, 0.0F, 1.0F);
+        float onFloor = strength * 0.4F * Math.clamp(1.0F - altitude / 4.0F, 0.0F, 1.0F);
 
         if (onFloor > 0.01F) {
             poseStack.pushPose();

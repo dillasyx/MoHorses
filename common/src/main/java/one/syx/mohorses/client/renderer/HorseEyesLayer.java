@@ -1,5 +1,6 @@
 package one.syx.mohorses.client.renderer;
 
+import net.minecraft.util.CommonColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -48,7 +49,7 @@ public class HorseEyesLayer extends RenderLayer<MoHorseRenderState, EntityModel<
 
         boolean small = state.displayedKind == HorseKind.GHOST_HORSE;
         Identifier texture = small ? state.isBaby ? BABY_SMALL : ADULT_SMALL : state.isBaby ? BABY : ADULT;
-        int tint = ARGB.color(Mth.clamp(strength, 0.0F, 1.0F), ARGB.srgbLerp(sparkle * 0.75F, ARGB.opaque(color), 0xFFFFFFFF));
+        int tint = ARGB.color(Math.clamp(strength, 0.0F, 1.0F), ARGB.srgbLerp(sparkle * 0.75F, ARGB.opaque(color), 0xFFFFFFFF));
 
         submitNodeCollector.order(2).submitModel(getParentModel(), state, poseStack, RenderTypesAccessor.mohorses$eyes().apply(texture),
                 LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint, null, state.outlineColor);
@@ -82,6 +83,6 @@ public class HorseEyesLayer extends RenderLayer<MoHorseRenderState, EntityModel<
         if (color == DyeColor.BLACK)
             return 0xA060FF;
 
-        return color.getTextureDiffuseColor() & 0xFFFFFF;
+        return CommonColors.TEXTURE_TINT_COLORS.pick(color) & 0xFFFFFF;
     }
 }

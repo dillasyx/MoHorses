@@ -1,5 +1,6 @@
 package one.syx.mohorses.entity;
 
+import net.minecraft.util.CommonColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -64,7 +65,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.phys.Vec3;
 import one.syx.mohorses.item.HorseAmuletItem;
 import one.syx.mohorses.registry.EntityRegistry;
@@ -501,7 +502,7 @@ public class MoHorse extends AbstractChestedHorse {
     public float getTransformProgress(float partialTick) {
         float ticksLeft = this.entityData.get(DATA_TRANSFORM_TICKS) - partialTick;
 
-        return Mth.clamp(1.0F - ticksLeft / TRANSFORM_DURATION, 0.0F, 1.0F);
+        return Math.clamp(1.0F - ticksLeft / TRANSFORM_DURATION, 0.0F, 1.0F);
     }
 
     private void tickTransformation(ServerLevel level) {
@@ -850,7 +851,7 @@ public class MoHorse extends AbstractChestedHorse {
 
     /// How opaque a ghost is right now: it fades in after rising, then flickers between faint and fainter
     public float getGhostOpacity(float partialTick) {
-        float appear = 1.0F - Mth.clamp((this.entityData.get(DATA_APPEAR_TICKS) - partialTick) / APPEAR_DURATION, 0.0F, 1.0F);
+        float appear = 1.0F - Math.clamp((this.entityData.get(DATA_APPEAR_TICKS) - partialTick) / APPEAR_DURATION, 0.0F, 1.0F);
 
         return Mth.lerp(partialTick, this.ghostOpacityO, this.ghostOpacity) * appear;
     }
@@ -1398,7 +1399,7 @@ public class MoHorse extends AbstractChestedHorse {
         int light = Math.max(level().getBrightness(LightLayer.SKY, pos) - level().getSkyDarken(), level().getBrightness(LightLayer.BLOCK, pos));
 
         this.darknessO = this.darkness;
-        this.darkness = approach(this.darkness, 1.0F - Mth.clamp(light / 12.0F, 0.0F, 1.0F), 0.04F);
+        this.darkness = approach(this.darkness, 1.0F - Math.clamp(light / 12.0F, 0.0F, 1.0F), 0.04F);
 
         tickGround();
 
@@ -1410,7 +1411,7 @@ public class MoHorse extends AbstractChestedHorse {
                 if (this.random.nextInt(45) == 0)
                     level().addParticle(ParticleRegistry.UNICORN_STAR.get(), getRandomX(0.9), getY() + this.random.nextDouble() * 1.8, getRandomZ(0.9), 0.0, 0.0, 0.0);
             }
-            case FAIRY_HORSE -> auraDust(14, getFairyColor() == null || getFairyColor() == DyeColor.WHITE ? 0xFFF2D8 : getFairyColor() == DyeColor.BLACK ? 0x8A52F0 : getFairyColor().getTextureDiffuseColor());
+            case FAIRY_HORSE -> auraDust(14, getFairyColor() == null || getFairyColor() == DyeColor.WHITE ? 0xFFF2D8 : getFairyColor() == DyeColor.BLACK ? 0x8A52F0 : CommonColors.TEXTURE_TINT_COLORS.pick(getFairyColor()));
             case NIGHTMARE -> {
                 if (this.random.nextInt(isAblaze() ? 4 : 18) == 0)
                     level().addParticle(ParticleTypes.SMALL_FLAME, getRandomX(0.8), getY() + 0.3 + this.random.nextDouble() * 1.2, getRandomZ(0.8), 0.0, 0.025, 0.0);
@@ -1524,7 +1525,7 @@ public class MoHorse extends AbstractChestedHorse {
             this.inFlight = true;
 
         // Close to the ground the legs come down again, ready to land
-        float target = this.inFlight ? Mth.clamp((float)(getY() - this.groundY - LEGS_DOWN) / (LEGS_BACK - LEGS_DOWN), 0.0F, 1.0F) : 0.0F;
+        float target = this.inFlight ? Math.clamp((float)(getY() - this.groundY - LEGS_DOWN) / (LEGS_BACK - LEGS_DOWN), 0.0F, 1.0F) : 0.0F;
 
         this.legSweep = approach(this.legSweep, target, !this.inFlight ? 0.2F : target < this.legSweep ? 0.12F : 0.07F);
     }
@@ -1563,11 +1564,11 @@ public class MoHorse extends AbstractChestedHorse {
     // ------------------------------------------------------------------------------------------------
 
     @Override
-    protected void playGallopSound(SoundType soundType) {
-        super.playGallopSound(soundType);
+    protected void playGallopSound(BlockSoundSet soundSet) {
+        super.playGallopSound(soundSet);
 
         if (this.random.nextInt(10) == 0)
-            playSound(SoundEvents.HORSE_BREATHE, soundType.getVolume() * 0.6F, soundType.getPitch());
+            playSound(SoundEvents.HORSE_BREATHE, soundSet.volume() * 0.6F, soundSet.pitch());
     }
 
     // Every kind has its own voice (see SoundRegistry), only the undead sound like vanilla zombie and skeleton horses

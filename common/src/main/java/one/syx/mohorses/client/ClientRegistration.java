@@ -9,14 +9,12 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.world.entity.EntityTypes;
 import one.syx.mohorses.client.model.MaggotModel;
 import one.syx.mohorses.client.model.MoHorseModel;
 import one.syx.mohorses.client.particle.FeatherParticle;
 import one.syx.mohorses.client.particle.TinyBatParticle;
 import one.syx.mohorses.client.particle.UndeadFleshParticle;
 import one.syx.mohorses.client.particle.UnicornStarParticle;
-import one.syx.mohorses.client.renderer.DecayingZombieHorseRenderer;
 import one.syx.mohorses.registry.ParticleRegistry;
 import one.syx.mohorses.client.renderer.MaggotRenderer;
 import one.syx.mohorses.client.renderer.MoHorseRenderer;
@@ -30,12 +28,10 @@ import java.util.function.Supplier;
 
 /// Platform-agnostic client registration
 public final class ClientRegistration {
-    /// Register the entity renderers
+    /// Register the entity renderers (the zombie horse gets its own in EntityRenderersMixin, as it has a vanilla one)
     @SuppressWarnings("rawtypes")
     public static void registerRenderers(BiConsumer<EntityType<? extends Entity>, EntityRendererProvider> entityRenderers) {
         entityRenderers.accept(EntityRegistry.MAGGOT.get(), MaggotRenderer::new);
-        // Replaces the vanilla zombie horse renderer, to show the rotting stages
-        entityRenderers.accept(EntityTypes.ZOMBIE_HORSE, DecayingZombieHorseRenderer::new);
 
         EntityRendererProvider<MoHorse> wildNightmare = context -> new MoHorseRenderer(context, HorseKind.NIGHTMARE);
 

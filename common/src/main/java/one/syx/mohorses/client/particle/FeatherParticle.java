@@ -56,7 +56,7 @@ public class FeatherParticle extends SingleQuadParticle {
             this.roll = this.lean + Mth.sin(beat) * 0.6F;
         }
 
-        setAlpha(Mth.clamp((this.lifetime - this.age) / 20.0F, 0.0F, 1.0F));
+        setAlpha(Math.clamp((this.lifetime - this.age) / 20.0F, 0.0F, 1.0F));
     }
 
     @Override

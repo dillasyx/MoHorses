@@ -43,7 +43,7 @@ public class TinyBatParticle extends SingleQuadParticle {
 
         // Two pictures: wings up, wings down
         setSprite(this.sprites.get(this.age / 2 % 2, 1));
-        setAlpha(Mth.clamp((this.lifetime - this.age) / 10.0F, 0.0F, 1.0F));
+        setAlpha(Math.clamp((this.lifetime - this.age) / 10.0F, 0.0F, 1.0F));
     }
 
     @Override

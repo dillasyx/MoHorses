@@ -62,7 +62,7 @@ public class MaggotModel extends EntityModel<MaggotRenderState> {
         super.setupAnim(state);
 
         // Crawls as soon as it moves at all (the walk amount eases in and out by itself), and then does not wiggle
-        float crawling = Mth.clamp((state.walkAnimationSpeed - 0.05F) / 0.1F, 0.0F, 1.0F);
+        float crawling = Math.clamp((state.walkAnimationSpeed - 0.05F) / 0.1F, 0.0F, 1.0F);
 
         crawl(state.ageInTicks, crawling);
         wiggle(state.wiggleTicks, 1.0F - crawling);

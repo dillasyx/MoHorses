@@ -20,6 +20,7 @@
     "client.AbstractHorseRendererMixin",
     "client.DefaultTooltipPositionerMixin",
     "client.DonkeyRendererMixin",
+    "client.EntityRenderersMixin",
     "client.EquineRenderStateMixin",
     "client.HorseMarkingLayerMixin",
     "client.HorseRendererMixin",

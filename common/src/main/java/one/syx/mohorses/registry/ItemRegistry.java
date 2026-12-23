@@ -1,17 +1,18 @@
 package one.syx.mohorses.registry;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.TypedEntityData;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.food.FoodProperties;
@@ -39,15 +40,15 @@ public final class ItemRegistry {
     public static void init() {}
 
     // SPAWN EGGS
-    public static final Supplier<SpawnEggItem> WILD_NIGHTMARE_SPAWN_EGG = register("wild_nightmare_spawn_egg", SpawnEggItem::new, properties -> properties.spawnEgg(EntityRegistry.WILD_NIGHTMARE.get()));
-    public static final Supplier<SpawnEggItem> WILD_UNICORN_SPAWN_EGG = register("wild_unicorn_spawn_egg", SpawnEggItem::new, properties -> properties.spawnEgg(EntityRegistry.WILD_UNICORN.get()));
-    public static final Supplier<SpawnEggItem> MAGGOT_SPAWN_EGG = register("maggot_spawn_egg", SpawnEggItem::new, properties -> properties.spawnEgg(EntityRegistry.MAGGOT.get()));
+    public static final Supplier<SpawnEggItem> WILD_NIGHTMARE_SPAWN_EGG = register("wild_nightmare_spawn_egg", SpawnEggItem::new, properties -> spawnEgg(properties, EntityRegistry.WILD_NIGHTMARE.get()));
+    public static final Supplier<SpawnEggItem> WILD_UNICORN_SPAWN_EGG = register("wild_unicorn_spawn_egg", SpawnEggItem::new, properties -> spawnEgg(properties, EntityRegistry.WILD_UNICORN.get()));
+    public static final Supplier<SpawnEggItem> MAGGOT_SPAWN_EGG = register("maggot_spawn_egg", SpawnEggItem::new, properties -> spawnEgg(properties, EntityRegistry.MAGGOT.get()));
 
     private static final Map<HorseKind, Supplier<SpawnEggItem>> HORSE_SPAWN_EGGS = new EnumMap<>(HorseKind.class);
 
     static {
         for (HorseKind kind : HorseKind.values()) {
-            HORSE_SPAWN_EGGS.put(kind, register(kind.id() + "_spawn_egg", SpawnEggItem::new, properties -> properties.spawnEgg(EntityRegistry.horse(kind).get())));
+            HORSE_SPAWN_EGGS.put(kind, register(kind.id() + "_spawn_egg", SpawnEggItem::new, properties -> spawnEgg(properties, EntityRegistry.horse(kind).get())));
         }
     }
 
@@ -58,7 +59,7 @@ public final class ItemRegistry {
 
         data.putString("FairyColor", color.getSerializedName());
         stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(EntityRegistry.horse(HorseKind.FAIRY_HORSE).get(), data));
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(color.getTextureDiffuseColor())));
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(CommonColors.TEXTURE_TINT_COLORS.pick(color))));
         stack.set(DataComponents.ITEM_NAME, Component.translatable("item.mohorses.fairy_horse_spawn_egg.colored", Component.translatable("color.minecraft." + color.getName())));
 
         return stack;
@@ -92,10 +93,10 @@ public final class ItemRegistry {
             .stacksTo(1)
             .horseArmor(ArmorMaterialRegistry.CRYSTAL)
             // Vanilla would let every horse wear it; this one is for the magical horses only
-            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.BODY)
+            .delayedComponent(DataComponents.EQUIPPABLE, context -> Equippable.builder(EquipmentSlot.BODY)
                     .setEquipSound(SoundEvents.HORSE_ARMOR)
                     .setAsset(ArmorMaterialRegistry.CRYSTAL_KEY)
-                    .setAllowedEntities(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE).getOrThrow(CAN_WEAR_CRYSTAL_HORSE_ARMOR))
+                    .setAllowedEntities(context.getOrThrow(CAN_WEAR_CRYSTAL_HORSE_ARMOR))
                     .setDamageOnHurt(false)
                     .setCanBeSheared(true)
                     .setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
@@ -175,6 +176,11 @@ public final class ItemRegistry {
                 entries.accept(MAGGOT_SPAWN_EGG.get());
             })
             .build());
+
+    /// The properties of a spawn egg: the entity it spawns, also when a dispenser fires it
+    private static Item.Properties spawnEgg(Item.Properties properties, EntityType<?> type) {
+        return properties.spawns(type).dispensed(DispenseBehaviorIds.SPAWN_EGG);
+    }
 
     /// Register an item
     private static <T extends Item> Supplier<T> register(String id, Function<Item.Properties, T> itemFactory) {
