@@ -4,6 +4,7 @@
 
 # Common
     minecraft-range                 = "[1.21.1]"
+    minecraft-range-fabric          = "1.21.1"
     minecraft                       = "1.21.1"
     neoform                         = "1.21.1-20240808.144430"
     java                            = "21"
