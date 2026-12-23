@@ -108,6 +108,7 @@ tasks.withType<ProcessResources>().configureEach {
 
         "minecraft_version"              to getVersion("minecraft"),
         "minecraft_version_range"        to getVersion("minecraft.range"),
+        "minecraft_version_range_fabric" to getVersion("minecraft.range.fabric"),
 
         "forge_version"                  to getVersion("forge"),
         "forge_version_range"            to getVersion("forge.range"),
