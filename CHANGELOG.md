@@ -3,6 +3,7 @@
 - The Maggot is a plain vanilla model now, GeckoLib is no longer needed. It crawls and wiggles as before
 - The wings of the gray, light gray and magenta Fairy Horses are drawn in full again
 - Unicorns, Zebras and Maggots drop the right amounts again, and a Nightmare drops its Heart of Fire only now and then when a player kills it, as meant
+- Fabric: the mod only loads on the Minecraft version it was made for, as on Forge and NeoForge
 
 ## 1.0.10
 
